@@ -1,0 +1,41 @@
+{/* Published. Facts confirmed by Saif (Nov 2026). Keep it anonymised: no product names, customers or internal data. */}
+
+## Context
+
+Teams were spending too long hunting for answers across their own websites and documents. The platform gives each client (tenant) a private knowledge base and a chatbot widget for their website that answers from that knowledge base, and only from it.
+
+<Metrics
+  items={[
+    { value: "**~30%**", label: "Less manual information search" },
+    { value: "Per-tenant", label: "Isolated knowledge bases" },
+    { value: "End to end", label: "Crawl to cited answer" },
+  ]}
+/>
+
+## The pipeline
+
+1. **Crawl** - a web crawler collects the client's pages.
+2. **Parse and chunk** - an HTML parser cleans each page and a text chunker splits it into retrieval-sized pieces.
+3. **Embed** - each chunk is embedded with OpenAI **text-embedding-3-small**.
+4. **Store** - vectors go into **MongoDB Atlas** (an M10 cluster with vector search), under that client's own namespace.
+5. **Retrieve** - at question time the question is embedded and **Atlas Vector Search** returns the top-K closest chunks for that client.
+6. **Answer** - **GPT-4** answers from those chunks and returns links to the source pages.
+
+## Tenant isolation
+
+Isolation is a security boundary, not a feature: a question from one client must never retrieve another client's content. It is enforced at the data layer:
+
+- Tenant-scoped vector collections with a namespace per tenant, so every search only sees the asking client's data.
+- An API key per tenant, so each request is tied to exactly one client.
+- Usage tracking per tenant, which also enforces plan limits.
+
+## Embeddable chatbot
+
+Each client gets a chatbot widget to embed on their own website. Visitors ask in plain language and get an answer with links to the pages it came from, so they can check it.
+
+## Outcome
+
+- **~30%** less manual information search.
+- New clients onboard onto the same pipeline without new infrastructure.
+
+{/* TODO(Saif): chunk size and overlap, the K you settled on, how the ~30% was measured, and lessons learned. */}

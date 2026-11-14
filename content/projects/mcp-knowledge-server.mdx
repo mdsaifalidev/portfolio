@@ -1,0 +1,34 @@
+{/* Published. Facts confirmed by Saif (Nov 2026). Keep it anonymised: no product names, customers, endpoints or internal numbers. */}
+
+## Context
+
+AI coding assistants are only as good as the context they can reach. Developers integrating against a large API surface were getting plausible-looking but wrong answers: the wrong endpoint, the wrong auth scheme, a guessed request body. I built a **Model Context Protocol (MCP) server** so assistants can look up the real answer instead of inventing one.
+
+Developers ask in plain English from any MCP-capable assistant (Claude Code, Cursor, Codex, Gemini) and get back correct, auth-aware integration code.
+
+## A deliberately read-only boundary
+
+The server serves **documentation only**. It never executes live calls, never moves funds and never reads balances. That one decision made it safe to put in front of AI agents: the worst an agent can do is read the docs.
+
+## Turning a large API surface into one model
+
+- A normalisation pipeline merges overlapping and duplicated operations into one clean, queryable model.
+- Each operation keeps its resolved authentication scheme and request schema, so the assistant writes the right call the first time.
+- **Intent-based routing:** the server asks what the developer is building and limits results to that product area, so a request never resolves against the wrong API.
+- **White-label ready:** generated code uses a developer-supplied `BASE_URL` and exact request shapes, instead of hard-coded hosts or guessed nested bodies.
+
+## Shipping and testing
+
+The server ships as two published packages from one source of truth:
+
+- **Python on PyPI**, built with **FastMCP**.
+- **TypeScript on npm**, built with **@modelcontextprotocol/sdk**.
+
+Both come from one shared generated model, so they always give the same answers, and a regression test suite checks them.
+
+## What I learned
+
+- Read-only is a feature: it turned a security conversation into a five-minute one.
+- Retrieval quality depends on modelling the source data well, not on the model.
+
+{/* TODO(Saif): personalise; add who used it (anonymised). */}

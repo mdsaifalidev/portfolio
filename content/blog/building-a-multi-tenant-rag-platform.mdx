@@ -1,0 +1,57 @@
+{/* DRAFT - structure and general guidance only. Fill the TODOs with your real experience before publishing; keep employer details anonymised. */}
+
+At HashCash Consultants I built a multi-tenant Retrieval-Augmented Generation (RAG) chatbot platform. Each client gets a private knowledge base and a chatbot widget for their website, and the platform cut manual information search by roughly 30%. This post covers the decisions that matter most when one RAG system has to serve many organisations safely.
+
+## Isolation is a requirement, not a feature
+
+In a single-tenant prototype, retrieval is simple: embed the question, find the nearest chunks, answer. With many tenants, the first question changes to: *whose* chunks are you allowed to search?
+
+There are two common approaches:
+
+- **Shared collections, tenant-filtered queries.** Every chunk carries a tenant identifier and every similarity search filters on it. It's operationally simple, but the filter must be impossible to forget - enforce it in one data-access layer, never in callers.
+- **Separate namespaces or collections per tenant.** Stronger separation and easy per-tenant deletion, at the cost of more objects to manage and migrate.
+
+We chose per-tenant namespaces and tenant-scoped vector collections, with an API key per tenant and usage tracking for plan limits.
+
+{/* TODO(Saif): how you tested that cross-tenant retrieval can't happen. */}
+
+## Chunking decides answer quality
+
+Most bad RAG answers are retrieval failures, and most retrieval failures start at chunking. Chunks that are too large dilute the embedding, while chunks that are too small lose the context needed to answer.
+
+{/* TODO(Saif): your chunk size/overlap, whether you split on headings, how you handled tables/PDFs. */}
+
+## Embeddings and MongoDB Atlas Vector Search
+
+Each chunk is embedded with OpenAI text-embedding-3-small and stored in MongoDB Atlas (an M10 cluster with vector search). Every tenant has its own namespace, so a vector search is always scoped to one client. At question time, Atlas Vector Search returns the top-K closest chunks and GPT-4 answers from them, with links to the source pages.
+
+```js title="Illustrative: a tenant-scoped vector search"
+db.chunks.aggregate([
+  {
+    $vectorSearch: {
+      index: "chunk_vectors",
+      path: "embedding",
+      queryVector: questionEmbedding,
+      filter: { tenantId },
+      numCandidates: 100,
+      limit: 5,
+    },
+  },
+]);
+```
+
+{/* TODO(Saif): the K you settled on and any re-ranking. */}
+
+## Measuring whether it helped
+
+The number that mattered to users was time saved: manual information search dropped by about 30%.
+
+{/* TODO(Saif): how you measured it, plus any answer-quality evaluation you ran. */}
+
+## Takeaways
+
+- Enforce tenant isolation in exactly one place and test it like a security boundary.
+- Spend more time on chunking and retrieval than on prompts.
+- Keep each tenant in its own namespace, so isolation does not depend on remembering a filter.
+
+{/* TODO(Saif): personalise the takeaways. */}
