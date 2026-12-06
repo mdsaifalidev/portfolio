@@ -35,7 +35,7 @@ function platformFolder(p: Platform, anchor?: string): Folder {
     title: p.name,
     category: `Platform at ${company}`,
     picture: Diagram ? (
-      <div className="bg-sheet p-5 sm:p-8">
+      <div className="bg-sheet p-3 sm:p-5">
         <Diagram />
       </div>
     ) : null,

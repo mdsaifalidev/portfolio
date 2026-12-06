@@ -1,41 +1,38 @@
-{/* Published. Facts confirmed by Saif (Nov 2026). Keep it anonymised: no product names, customers or internal data. */}
+{/* Published. Facts confirmed by Saif. Keep it anonymised: no product names, customers or internal data. */}
 
 ## Context
 
-Teams were spending too long hunting for answers across their own websites and documents. The platform gives each client (tenant) a private knowledge base and a chatbot widget for their website that answers from that knowledge base, and only from it.
+Organizations needed a way for teams to get accurate answers from their own internal documents—such as HR, IT and travel policies—without building separate infrastructure per client or risking cross-tenant data leaks. The platform gives each client or organization an isolated knowledge base and a guarded RAG assistant grounded strictly in its own documents.
 
 <Metrics
   items={[
-    { value: "**~30%**", label: "Less manual information search" },
-    { value: "Per-tenant", label: "Isolated knowledge bases" },
-    { value: "End to end", label: "Crawl to cited answer" },
+    { value: "Per-tenant", label: "S3 prefixes & Pinecone namespaces" },
+    { value: "Presigned", label: "Direct-to-S3 document uploads" },
+    { value: "Traced", label: "Audit logs & GlassFlow Rius" },
   ]}
 />
 
-## The pipeline
+## The document pipeline
 
-1. **Crawl** - a web crawler collects the client's pages.
-2. **Parse and chunk** - an HTML parser cleans each page and a text chunker splits it into retrieval-sized pieces.
-3. **Embed** - each chunk is embedded with OpenAI **text-embedding-3-small**.
-4. **Store** - vectors go into **MongoDB Atlas** (an M10 cluster with vector search), under that client's own namespace.
-5. **Retrieve** - at question time the question is embedded and **Atlas Vector Search** returns the top-K closest chunks for that client.
-6. **Answer** - **GPT-4** answers from those chunks and returns links to the source pages.
+1. **Upload** - files upload directly from the browser to **tenant-scoped Amazon S3 prefixes** through presigned URLs, keeping large documents off the API server.
+2. **Extract and chunk** - a background worker extracts text from each uploaded file and splits it into retrieval-sized chunks.
+3. **Embed and store** - chunks are embedded with **Amazon Bedrock Titan** embeddings and stored in **isolated Pinecone namespaces** per tenant.
 
-## Tenant isolation
+## Tenant isolation and access control
 
-Isolation is a security boundary, not a feature: a question from one client must never retrieve another client's content. It is enforced at the data layer:
+Isolation is enforced across storage, retrieval and request handling so a query from one tenant never sees another organization's files:
 
-- Tenant-scoped vector collections with a namespace per tenant, so every search only sees the asking client's data.
-- An API key per tenant, so each request is tied to exactly one client.
-- Usage tracking per tenant, which also enforces plan limits.
+- **Tenant-scoped S3 prefixes** separate raw uploaded documents per organization.
+- **Isolated Pinecone namespaces** scope every vector search to the asking tenant.
+- **Per-tenant auth and usage limits** tie every request to one tenant and enforce quota boundaries.
 
-## Embeddable chatbot
+## Orchestration, memory and safety
 
-Each client gets a chatbot widget to embed on their own website. Visitors ask in plain language and get an answer with links to the pages it came from, so they can check it.
+The chat service runs on **Python**, **FastAPI** and **LangGraph**, answering from retrieved Pinecone chunks with **Amazon Bedrock Nova Lite**.
 
-## Outcome
+- **PostgreSQL chat memory** preserves conversation history per tenant/session so users can ask follow-up questions with context.
+- **Guardrails against prompt injection** inspect inputs before they reach the model.
+- **Human approval queue** routes sensitive requests for review instead of answering or acting unchecked.
+- **Audit logs and GlassFlow Rius tracing** keep every retrieval, decision and response inspectable.
 
-- **~30%** less manual information search.
-- New clients onboard onto the same pipeline without new infrastructure.
-
-{/* TODO(Saif): chunk size and overlap, the K you settled on, how the ~30% was measured, and lessons learned. */}
+{/* TODO(Saif): chunk size and overlap, the K you settled on, and lessons learned. */}

@@ -27,7 +27,7 @@ Each chunk is embedded with `gemini-embedding-001` at 768 dimensions using the `
 
 The whole site produces about two dozen chunks. Ranking them is a few thousand multiplications - microseconds in memory - so a vector database would add a network hop, a bill and an extra moving part without improving anything. The index ships with the deployment, and the embeddings are loaded once per server instance.
 
-The design changes with scale: at thousands of documents, per-user filtering or frequent updates, I'd move the vectors into a vector database such as MongoDB Atlas Vector Search, which is what I use for multi-tenant RAG at work.
+The design changes with scale: at thousands of documents, per-user filtering or frequent updates, I'd move the vectors into a vector database such as Pinecone, which is what I use for multi-tenant RAG at work.
 
 ```ts title="lib/rag/retrieve.ts (simplified)"
 export async function retrieve(query: string) {

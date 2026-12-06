@@ -13,12 +13,12 @@ Recruiters and hiring managers filling Full-Stack, Node.js backend and AI/GenAI 
 The personal site of Md. Saif Ali, Full-Stack Software Engineer (3+ years; Node.js, event-driven microservices, Generative AI with RAG and MCP), currently a Software Engineer at HashCash Consultants LLC. Success is a visitor emailing him, using the contact form, or downloading the résumé in one visit.
 
 ## Positioning
-The site demonstrates the skill it advertises: its own assistant answers questions about Saif with retrieval-augmented generation over his CV and case studies, streams the answer and cites numbered sources. Behind it is production work a neighbouring engineer cannot claim: a multi-tenant RAG platform and a read-only MCP knowledge server at HashCash, real-time messaging/calling (Socket.IO, WebRTC, LiveKit), and shipped personal projects with measured numbers.
+The site demonstrates the skill it advertises: its own assistant answers questions about Saif with retrieval-augmented generation over his CV and case studies, streams the answer and cites numbered sources. Behind it is production work a neighbouring engineer cannot claim: a multi-tenant RAG platform (LangGraph, Amazon Bedrock, Pinecone) and a read-only MCP knowledge server at HashCash, real-time messaging/calling (Socket.IO, WebRTC, LiveKit), and shipped personal projects with measured numbers.
 
 ## Operating Context
 - Based in Durgapur, West Bengal, India (IST, UTC+5:30); open to remote work or relocation.
 - Visitors arrive from LinkedIn, a job application or a shared link, often on a phone.
-- Pages: home (about, experience, platforms, projects, capabilities, telemetry, contact; writing in dev only), `/projects/[slug]` case studies, `/blog`, `/privacy`, `/resume.pdf`.
+- Pages: home (about, experience, platforms, projects, capabilities, telemetry, contact; writing in dev only), `/projects/[slug]` case studies, `/blog`, `/privacy`, `/MD_SAIF_ALI_Resume.pdf`.
 
 ## Capabilities and Constraints
 - Next.js 16 App Router, React 19, Tailwind v4, TypeScript; content in `content/` (`profile.ts`, `posts.ts`, MDX). Changing content requires `pnpm ingest` and committing `lib/rag/index.json`.
@@ -32,8 +32,8 @@ The site demonstrates the skill it advertises: its own assistant answers questio
 - Must stay visibly distinct from a colleague's green terminal-style portfolio.
 
 ## Evidence on Hand
-- Metrics in `content/profile.ts`: ~30% less manual retrieval (RAG platform), p95 REST latency −20%, 6+ microservices, ~60% less manual release effort, 80%+ coverage, ~40% faster page loads; InsightFlow p95 368–377 ms, 1M rows in ~12 s, 189 tests.
-- Screenshots: `public/projects/insightflow.jpg`, `public/projects/mock-interview-ai.jpg`. Résumé: `public/MD. SAIF ALI_RESUME.pdf` (previous version: `public/resume.pdf`).
+- Metrics in `content/profile.ts`: p95 REST latency −20%, 6+ microservices, ~60% less manual release effort, 80%+ coverage, ~40% faster page loads; InsightFlow p95 368–377 ms, 1M rows in ~12 s, 189 tests; Portfolio AI Assistant ~1.2 s first token.
+- Screenshots: `public/projects/insightflow.jpg`, `public/projects/mock-interview-ai.jpg`. Résumé: `public/MD_SAIF_ALI_Resume.pdf`.
 - Portrait: Saif will provide `public/me.jpg` (not yet present).
 - Absent, never to be fabricated: testimonials, employer logos, client names, press, follower counts.
 

@@ -1,9 +1,9 @@
 // The datasheet's features: four results from production systems, each traceable to a role below.
 const features = [
-  { value: "~30%", note: "less manual information search, multi-tenant RAG platform" },
   { value: "-20%", note: "p95 REST API latency in production, from indexing and query work" },
   { value: "6+", note: "microservices over RabbitMQ, shipped to Kubernetes on AWS" },
   { value: "80%+", note: "test coverage, with ~60% less manual release effort" },
+  { value: "~40%", note: "faster page loads via PostgreSQL tuning, Redis caching and TanStack Query" },
 ];
 
 export function Overview() {

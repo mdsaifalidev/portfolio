@@ -13,6 +13,7 @@ import {
   platforms,
   profile,
   projects,
+  skills,
 } from "@/content/profile";
 import { allCaseStudyEntries, prose } from "@/lib/content";
 
@@ -97,13 +98,22 @@ function profileChunks(): Chunk[] {
     id: "capabilities",
     title: "Capabilities & skills",
     url: "/#capabilities",
-    text: capabilities
-      .map((c) => {
-        const shipped = c.evidence.filter((e) => !e.draft).map((e) => e.text);
-        return `${c.domain}: ${shipped.length ? `shipped ${shipped.join(", ")}. ` : ""}Tools: ${c.tools.join(", ")}.`;
-      })
-      .join("\n"),
+    text: [
+      "Saif's technical skills by category:",
+      ...skills.map((g) => `- ${g.label}: ${g.items.join(", ")}.`),
+    ].join("\n"),
   });
+
+  const slugger = new GithubSlugger();
+  for (const c of capabilities) {
+    const shipped = c.evidence.filter((e) => !e.draft).map((e) => e.text);
+    chunks.push({
+      id: `capability-${slugger.slug(c.domain)}`,
+      title: `Capabilities - ${c.domain}`,
+      url: "/#capabilities",
+      text: `${c.domain}: ${shipped.length ? `Saif shipped ${shipped.join("; ")}. ` : ""}Tools: ${c.tools.join(", ")}.`,
+    });
+  }
 
   chunks.push({
     id: "education",

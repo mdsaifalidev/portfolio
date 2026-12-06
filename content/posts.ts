@@ -32,11 +32,11 @@ export const posts: Post[] = [
   },
   {
     slug: "building-a-multi-tenant-rag-platform",
-    title: "Building a multi-tenant RAG platform: lessons from production",
+    title: "Building a multi-tenant RAG platform with LangGraph, Bedrock and Pinecone",
     summary:
-      "Tenant isolation, chunking, embeddings in MongoDB Atlas Vector Search, and answering with GPT-4 and cited sources.",
+      "Tenant-scoped S3 presigned uploads, Titan embeddings in isolated Pinecone namespaces, per-tenant auth and limits, PostgreSQL chat memory, guardrails and GlassFlow Rius tracing.",
     date: "2026-10-07",
-    tags: ["RAG", "OpenAI", "GPT-4", "MongoDB Atlas", "Vector Search"],
+    tags: ["RAG", "LangGraph", "Amazon Bedrock", "Pinecone", "FastAPI"],
     draft: true,
   },
 ];
