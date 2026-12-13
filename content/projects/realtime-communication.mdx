@@ -15,7 +15,7 @@ Messages, delivery and read receipts, presence and typing indicators all travel 
 
 ## From peer-to-peer calls to an SFU
 
-Calling started as peer-to-peer WebRTC with public STUN servers. That works for one-to-one calls, but in a mesh every participant sends a stream to every other participant, so group calls get heavier as they grow. Moving calls to a **LiveKit SFU** (selective forwarding unit) means each client sends one stream and the server forwards it - group calls stay smooth on ordinary laptops.
+Calling started as peer-to-peer WebRTC with public STUN servers. That works for one-to-one calls, but in a mesh every participant sends a stream to every other participant, so group calls get heavier as they grow. Moving calls to a **LiveKit SFU** (selective forwarding unit) lets each client send one stream that the server forwards, keeping group calls smooth on ordinary laptops.
 
 {/* TODO(Saif): your role in the migration; confirm the call-latency figure before quoting it (a teammate's write-up mentions under 150 ms). */}
 

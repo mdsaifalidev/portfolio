@@ -1,14 +1,14 @@
 {/* DRAFT - structure and general guidance only. Fill the TODOs with your real experience before publishing; keep employer details anonymised. */}
 
-At HashCash Consultants I built a multi-tenant RAG platform where each client or organization gets an isolated knowledge base for internal documents (such as HR, IT and travel policies). This post covers the pieces that turn a single-tenant prototype into a safe multi-tenant system: tenant-scoped S3 presigned ingestion, isolated Pinecone namespaces, LangGraph orchestration on Amazon Bedrock, PostgreSQL chat memory, guardrails, human approval and tracing.
+At HashCash Consultants I built a multi-tenant RAG platform serving **5+ organizations** and **100+ employees** over **10,000+ documents**, cutting search time by **30%**. Each client or organization gets an isolated knowledge base for internal documents (such as HR, IT and travel policies). This post covers the pieces that turn a single-tenant prototype into a safe multi-tenant system: tenant-scoped S3 presigned ingestion, isolated Pinecone namespaces, LangGraph orchestration on Amazon Bedrock, PostgreSQL chat memory, guardrails, human approval and tracing.
 
-## Tenant isolation is a boundary, not a filter
+## Tenant isolation at every layer
 
 With many clients sharing one platform, every layer has to enforce tenant boundaries:
 
-- **Tenant-scoped S3 prefixes** keep raw documents separated by organization, uploaded straight from the browser via presigned URLs.
-- **Isolated Pinecone namespaces** guarantee vector retrieval only sees chunks belonging to the asking tenant.
-- **Per-tenant auth and usage limits** bind every API call to one tenant and enforce quota boundaries.
+- Tenant-scoped S3 prefixes keep raw documents separated by organization, uploaded straight from the browser via presigned URLs.
+- Isolated Pinecone namespaces keep vector retrieval restricted to chunks belonging to the asking tenant.
+- Per-tenant auth and usage limits bind every API call to one tenant and enforce quota boundaries.
 
 {/* TODO(Saif): how you tested that cross-tenant retrieval can't happen. */}
 
@@ -22,8 +22,8 @@ A background worker extracts and chunks uploaded files, generates **Amazon Bedro
 
 Enterprise knowledge bases sit close to sensitive policies and requests, so safety and observability were built in from the start:
 
-- **Guardrails against prompt injection** inspect inputs before they reach the model.
-- **A human approval queue** routes sensitive requests for review instead of letting the assistant act autonomously.
-- **Audit logs and GlassFlow Rius tracing** make every run inspectable after the fact.
+- Guardrails against prompt injection inspect inputs before they reach the model.
+- A human approval queue routes sensitive requests for review instead of letting the assistant act autonomously.
+- Audit logs and GlassFlow Rius tracing make every run inspectable after the fact.
 
 {/* TODO(Saif): personalise the takeaways and lessons learned. */}

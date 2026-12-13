@@ -1,20 +1,20 @@
 {/* DRAFT - facts sourced from the InsightFlow repo (README, docs/ARCHITECTURE.md). Review the voice and opinions before publishing. */}
 
-Ask a language model to summarise a spreadsheet and it will happily tell you revenue grew 14% - whether or not it did. When I built [InsightFlow](/projects/insightflow), which turns an uploaded CSV or Excel file into a dashboard plus an AI-written brief, that was the problem I cared about most. A brief with one wrong number is worse than no brief.
+Ask a language model to summarise a spreadsheet and it will happily invent a 14% revenue jump whether it happened or not. When I built [InsightFlow](/projects/insightflow) to turn an uploaded CSV or Excel file into a dashboard plus an AI-written brief, preventing made-up numbers was the first requirement.
 
-So InsightFlow follows one rule: **every number is computed, never written by the model.**
+InsightFlow enforces one rule: **code computes every figure before the model writes a word**.
 
 ## Separate the facts from the words
 
-The brief is produced in three stages, and only one of them involves an LLM.
+The brief is produced in three stages, and only one of them calls an LLM.
 
 ### 1. A facts engine computes everything
 
-Before any model is called, a Polars-based facts engine computes what's worth saying about the data: totals, period-over-period deltas and the drivers behind them, anomalies via robust z-scores, and category shares. Each fact gets a stable ID and, where it makes sense, a reference to the chart and data point it came from.
+Before any model is called, a Polars-based facts engine computes what's worth saying about the data: totals, period-over-period deltas and their drivers, anomalies via robust z-scores, and category shares. Each fact gets a stable ID and, where relevant, a reference to the chart and data point it came from.
 
 ### 2. The model narrates with placeholders
 
-The LLM adapter (Gemini in production, a mock in development) receives the facts and a template and writes the summary, findings and follow-up questions. It never writes a figure directly - it cites facts as `{{factId}}` placeholders:
+The LLM adapter (Gemini in production, a mock in development) receives the facts and a template and writes the summary, findings, and follow-up questions. Instead of writing figures directly, it cites facts as `{{factId}}` placeholders:
 
 ```text title="Illustrative output shape"
 Revenue rose {{f_total_delta}} versus the previous period, driven mostly by
@@ -25,25 +25,25 @@ The UI resolves each placeholder to the computed value and links it to its sourc
 
 ### 3. A validator distrusts the output
 
-Model output is treated as untrusted input. A validator scans the brief for any number that is not inside a fact reference - including dates and bare numerals - and marks those sentences as ungrounded. Ungrounded sentences trigger a retry with feedback, or are dropped. If the brief still can't be grounded, InsightFlow falls back to a template built purely from the facts.
+Model output is treated as untrusted input. A validator scans the brief for any number outside a fact reference (including dates and bare numerals) and marks those sentences as ungrounded. Ungrounded sentences trigger a retry with feedback or are dropped; if the brief still fails validation, InsightFlow falls back to a template built purely from the facts.
 
 <Callout type="tip" title="The principle">
-  Let the model do language. Let code do arithmetic. Then check the model's work like you'd check any other external input.
+  Let the model handle language, let code handle arithmetic, and validate the model's output like any other external input.
 </Callout>
 
 ## Making the pipeline fast enough to feel instant
 
-Grounding only matters if people wait for the brief. On a 1-million-row, 86.7 MB CSV, the whole upload-to-dashboard pipeline takes 12.0-12.5 seconds on development containers. A few decisions made that feel responsive:
+Grounding only matters if users actually get the brief quickly. On a 1-million-row, 86.7 MB CSV, the whole upload-to-dashboard pipeline takes 12.0-12.5 seconds on development containers:
 
-- **The upload returns immediately.** Chunks stream to object storage in 8 MB parts and the API answers `202 Accepted` in 14-19 ms (it was 1,428 ms before streaming).
-- **Progress is streamed.** Each pipeline stage - parsing, profiling, building the dashboard, generating the insight - is published over Redis pub/sub and pushed to the browser with Server-Sent Events.
-- **Inference got cheaper.** Ordering the type-inference rules took the pipeline from 17.5 s to 12.5 s.
-- **Queries batch.** All widgets plus shared filters go in one request, evaluated by Polars against cached Parquet. Single-pass KPI aggregation with masked windows took filtered-query p95 from 631 ms to 368 ms.
+- Upload chunks stream straight to object storage in 8 MB parts and the API returns `202 Accepted` in 14-19 ms (down from 1,428 ms before streaming).
+- Each pipeline stage (`parsing`, `profiling`, `building_dashboard`, `generating_insight`) publishes over Redis pub/sub and streams to the browser via Server-Sent Events.
+- Ordering the type-inference rules brought the pipeline down from 17.5 s to 12.5 s.
+- All widgets plus shared filters travel in one request evaluated by Polars against cached Parquet, and single-pass KPI aggregation with masked windows cut filtered-query p95 from 631 ms to 368 ms.
 
 ## What I'd tell someone building the same thing
 
 - Decide which numbers the model is allowed to say *before* you write the prompt.
-- Give every fact an ID. Citations are what make validation possible.
-- Always have a non-LLM fallback. A plain, correct summary beats a fluent, wrong one.
+- Give every fact an ID so citations can be verified mechanically.
+- Keep a non-LLM fallback ready; a plain, accurate summary beats a fluent wrong one.
 
 {/* TODO(Saif): add a personal anecdote - a bug the validator caught, or a prompt iteration that surprised you. */}

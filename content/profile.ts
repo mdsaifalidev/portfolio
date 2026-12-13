@@ -77,9 +77,10 @@ export const profile = {
 };
 
 export const about: string[] = [
-  "I'm a full-stack software engineer with **3+ years** of experience, specialising in Node.js backends, event-driven microservices and Generative AI applications.",
-  "At HashCash Consultants LLC I built a **multi-tenant RAG platform** on Python, FastAPI, LangGraph, Amazon Bedrock and Pinecone, where each client or organization gets an isolated knowledge base for internal documents, complete with tenant-scoped S3 uploads, per-tenant auth and usage limits, PostgreSQL chat memory, guardrails, a human approval queue and audit logging. I also published a read-only **MCP server** on PyPI and npm that helps AI tools like Claude Code and Cursor write working code for a large API. Before that, at Ayanlabs, I built a **6+ service** microservices backend connected with RabbitMQ and deployed to Kubernetes on AWS.",
-  "I like work I can measure: lower p95 latency, faster releases, higher test coverage. I'm comfortable across the stack, from REST API design to React and Next.js frontends to CI/CD on AWS.",
+  "I'm a full-stack software engineer with **3+ years** of experience in Node.js backends, event-driven microservices, and Generative AI applications.",
+  "At HashCash Consultants LLC I built a **multi-tenant RAG platform** with Python, FastAPI, LangGraph, Amazon Bedrock, and Pinecone. It serves **5+ organizations** and **100+ employees** across **10,000+ documents**, cutting search time by **30%**, with tenant-scoped S3 uploads, per-tenant auth and usage limits, PostgreSQL chat memory, prompt-injection guardrails, a human approval queue, and audit logging.",
+  "I also published a read-only **MCP server** on PyPI and npm (**500+ downloads**, **20+ developers**) that helps Claude Code and Cursor generate working integration code for a large API, cutting integration time by **40%**. Before HashCash, at Ayanlabs, I built a **6+ service** microservices backend handling **5,000+ API requests/day** at **99.9% uptime**, wired with RabbitMQ and deployed to Kubernetes on AWS.",
+  "I prefer work I can measure, whether that is lower p95 latency, faster deployments, or higher test coverage. Across the stack I work comfortably on REST APIs, React and Next.js interfaces, and AWS CI/CD.",
 ];
 
 export const experience: Experience[] = [
@@ -90,11 +91,11 @@ export const experience: Experience[] = [
     start: "Sep 2025",
     end: "Present",
     bullets: [
-      "Built a multi-tenant RAG platform using Python, FastAPI, LangGraph, Amazon Bedrock Nova Lite and Pinecone so each client or organization gets an isolated knowledge base for internal documents (such as HR, IT and travel policies).",
+      "Developed a multi-tenant RAG platform using Python, FastAPI, LangGraph, Amazon Bedrock Nova Lite and Pinecone that answers employee questions from internal documents (such as HR, IT and travel policies), serving **5+ organizations** and **100+ employees** over **10,000+ documents** and cutting search time by **30%**.",
       "Built the document pipeline: files upload from the browser to tenant-scoped S3 prefixes through presigned URLs, then a worker extracts and chunks the text and stores Titan embeddings in isolated Pinecone namespaces.",
       "Enforced per-tenant auth, usage limits and PostgreSQL chat memory for follow-up questions, plus guardrails against prompt injection, a human approval queue for sensitive requests, audit logs and GlassFlow Rius tracing.",
-      "Published a read-only MCP server on PyPI and npm that helps Claude Code and Cursor write working code for a large API.",
-      "Made REST API responses **20%** faster (p95) in a production MERN app by improving database indexes and queries.",
+      "Published a read-only MCP server on PyPI and npm (**500+ downloads**, **20+ developers**) that helps Claude Code and Cursor generate working integration code for a large API, cutting integration time by **40%**.",
+      "Cut REST API p95 latency by **20%** in a production MERN app by adding database indexes and rewriting slow queries.",
     ],
     tags: [
       "RAG",
@@ -118,10 +119,10 @@ export const experience: Experience[] = [
     start: "Aug 2024",
     end: "Aug 2025",
     bullets: [
-      "Designed and built a Node.js/Express.js microservices backend of **6+ services**, containerised with Docker (images in AWS ECR) and deployed on Kubernetes.",
-      "Deployed applications on AWS EC2 with S3 for media and backups, managed IAM roles and permissions, connected domains with Route 53, and monitored with CloudWatch.",
-      "Implemented asynchronous RabbitMQ messaging between services (RPC and event-driven), decoupling core business logic.",
-      "Built GitHub Actions CI/CD pipelines with Mocha/Chai unit and integration suites, cutting manual release effort by **~60%** and raising test coverage to **80%+**.",
+      "Designed and built a Node.js/Express.js backend of **6+ microservices** handling **5,000+ API requests/day** at **99.9% uptime**, containerised with Docker (images in AWS ECR) and deployed on Kubernetes.",
+      "Managed the production AWS environment: EC2, S3 (media and backups), IAM roles and permissions, Route 53 domains, and CloudWatch logs.",
+      "Connected services asynchronously with RabbitMQ using RPC and event-driven messaging.",
+      "Automated CI/CD with GitHub Actions and Mocha/Chai unit and integration tests, making deployments **60% faster** and raising test coverage to **80%+**.",
     ],
     tags: ["Node.js", "Express", "Docker", "Kubernetes", "AWS", "RabbitMQ", "GitHub Actions"],
   },
@@ -132,8 +133,8 @@ export const experience: Experience[] = [
     start: "Jan 2024",
     end: "Jun 2024",
     bullets: [
-      "Developed features for a PERN-stack application through production deployment, including Stripe payments and asynchronous RabbitMQ order confirmations.",
-      "Isolated high-traffic workloads into microservices and reduced page load times by **~40%** through PostgreSQL query optimisation, Redis caching and TanStack Query.",
+      "Implemented Stripe payments and asynchronous RabbitMQ order confirmations in a PERN-stack app, processing **1,000+ transactions (INR 1 lakh+)** and **1,000+ order confirmations** in production.",
+      "Isolated high-traffic workloads into microservices and reduced page load by **~40%** through PostgreSQL tuning, Redis caching and TanStack Query.",
     ],
     tags: ["PostgreSQL", "Express", "React", "Node.js", "Stripe", "RabbitMQ", "Redis"],
   },
@@ -156,7 +157,7 @@ export const projects: Project[] = [
     slug: "insightflow",
     title: "InsightFlow",
     summary:
-      "Upload a CSV or Excel file and get an interactive dashboard plus an AI-written executive brief. Every number is computed, never generated by the model.",
+      "Upload a CSV or Excel file and get an interactive dashboard plus an AI-written executive brief where code computes every figure instead of the model.",
     highlights: [
       "p95 filtered queries **368-377 ms**",
       "1M rows (86.7 MB) to a dashboard in **~12 s**",
@@ -178,8 +179,8 @@ export const projects: Project[] = [
       "The assistant on this site: ask about my experience and get streamed answers grounded in my CV and case studies, with numbered links to the sources.",
     highlights: [
       "RAG over a build-time embeddings index, with no vector DB needed at this scale",
-      "Streaming answers with **[n]** source citations",
-      "Upstash rate limiting + prompt-injection guardrails",
+      "Streaming answers with **[n]** source citations in **~1.2 s** to first token",
+      "Upstash rate limiting + prompt-injection guardrails, verified by a **24/24** evaluation suite",
     ],
     tags: ["Next.js", "Vercel AI SDK", "Gemini", "Embeddings", "Upstash Redis", "TypeScript"],
     kind: "personal",
@@ -193,9 +194,9 @@ export const projects: Project[] = [
     summary:
       "A Node.js/Express microservices backend communicating over RabbitMQ (RPC and events), containerised and shipped to Kubernetes on AWS with GitHub Actions.",
     highlights: [
-      "**~60%** less manual release effort",
+      "**60%** faster deployments",
       "**80%+** test coverage",
-      "**6+** services on Kubernetes",
+      "**6+** services on Kubernetes (5,000+ req/day, 99.9% uptime)",
     ],
     tags: ["Node.js", "Express", "RabbitMQ", "Docker", "Kubernetes", "AWS", "GitHub Actions"],
     kind: "work",
@@ -220,6 +221,7 @@ export const skills: SkillGroup[] = [
       "Embeddings",
       "Prompt Engineering",
       "LLM Guardrails",
+      "LLM Evaluation",
     ],
   },
   {
@@ -233,6 +235,7 @@ export const skills: SkillGroup[] = [
       "REST APIs",
       "GraphQL",
       "Microservices",
+      "Multi-tenancy",
       "RabbitMQ",
       "BullMQ",
       "JWT",
@@ -299,12 +302,13 @@ export const platforms: Platform[] = [
       "Shipped it as a Python package on PyPI (FastMCP) and a TypeScript package on npm (@modelcontextprotocol/sdk), both from one generated model with a regression test suite.",
     ],
     decisions: [
-      "Read-only by design: it serves documentation only and never executes live calls, moves funds or reads balances.",
-      "Normalised model: duplicate operations are merged and each operation keeps its auth scheme and request schema, so the assistant writes the right call the first time.",
-      "Intent-based routing: the server asks what the developer is building and limits results to that product area.",
-      "White-label ready: generated code uses a developer-supplied BASE_URL instead of hard-coded hosts.",
+      "The server is read-only and serves documentation, so it never executes live calls, moves funds, or reads balances.",
+      "A normalisation step merges duplicate operations and keeps each operation's auth scheme and request schema intact, so assistants generate the right call without guessing.",
+      "Intent-based routing asks what the developer is building and limits results to that product area.",
+      "Generated code reads a developer-supplied BASE_URL instead of hard-coded hosts.",
     ],
     stack: ["MCP", "Python", "FastMCP", "TypeScript", "PyPI", "npm"],
+    metric: "**500+** downloads · **20+** developers · **40%** faster integration",
     caseStudy: {},
   },
   {
@@ -314,12 +318,12 @@ export const platforms: Platform[] = [
     tagline:
       "A multi-tenant RAG platform where each client or organization gets an isolated knowledge base for internal documents, with guardrails, chat memory and auditability.",
     contribution: [
-      "Built the multi-tenant platform using Python, FastAPI, LangGraph, Amazon Bedrock Nova Lite and Pinecone.",
+      "Built the multi-tenant platform using Python, FastAPI, LangGraph, Amazon Bedrock Nova Lite and Pinecone, serving 5+ organizations and 100+ employees over 10,000+ documents and cutting search time by 30%.",
       "Built the document pipeline: files upload from the browser to tenant-scoped S3 prefixes through presigned URLs, then a worker extracts and chunks the text and stores Titan embeddings in isolated Pinecone namespaces.",
       "Enforced per-tenant auth, usage limits and PostgreSQL chat memory for follow-up questions, plus guardrails against prompt injection, a human approval queue for sensitive requests, audit logs and GlassFlow Rius tracing.",
     ],
     decisions: [
-      "Tenant isolation at the storage and vector layers: tenant-scoped S3 prefixes, isolated Pinecone namespaces and per-tenant auth and usage limits ensure one tenant never queries another's documents.",
+      "Storage and vector isolation use tenant-scoped S3 prefixes, separate Pinecone namespaces, and per-tenant auth and usage limits so one tenant cannot query another organization's files.",
       "Direct-to-S3 presigned uploads keep large files off the FastAPI server while a background worker handles extraction, chunking and Titan embedding.",
       "Prompt-injection guardrails, a human approval queue for sensitive requests, audit logs and GlassFlow Rius tracing keep multi-tenant runs safe and inspectable.",
     ],
@@ -333,6 +337,7 @@ export const platforms: Platform[] = [
       "PostgreSQL",
       "GlassFlow Rius",
     ],
+    metric: "**5+** orgs · **100+** employees · **10,000+** docs · **30%** faster search",
     caseStudy: {},
   },
   {
@@ -376,17 +381,17 @@ export const capabilities: Capability[] = [
   {
     domain: "Generative AI & RAG",
     evidence: [
-      { text: "Multi-tenant RAG platform on LangGraph, Amazon Bedrock and Pinecone", href: "/#platforms" },
+      { text: "Multi-tenant RAG platform serving 5+ orgs and 100+ employees (30% faster search)", href: "/#platforms" },
       { text: "Grounded AI briefs in InsightFlow", href: "/projects/insightflow" },
       { text: "This site's cited AI assistant", href: "/projects/portfolio-ai-assistant" },
     ],
-    tools: ["RAG", "LangGraph", "Amazon Bedrock", "OpenAI", "Gemini", "Pinecone", "LLM Guardrails", "Prompt engineering"],
+    tools: ["RAG", "LangGraph", "Amazon Bedrock", "OpenAI", "Gemini", "Pinecone", "LLM Guardrails", "LLM Evaluation", "Prompt engineering"],
   },
   {
     domain: "AI agent tooling",
     evidence: [
-      { text: "Read-only MCP server that turns plain-English API questions into working code", href: "/#platforms" },
-      { text: "Published on PyPI (FastMCP) and npm (@modelcontextprotocol/sdk)", href: "/#platforms" },
+      { text: "Read-only MCP server cutting API integration time by 40%", href: "/#platforms" },
+      { text: "Published on PyPI (FastMCP) and npm (500+ downloads, 20+ developers)", href: "/#platforms" },
     ],
     tools: ["MCP", "FastMCP", "TypeScript SDK", "Vector search"],
   },
@@ -396,11 +401,11 @@ export const capabilities: Capability[] = [
       { text: "p95 REST latency cut by 20% through indexing and query work", href: "/#experience" },
       { text: "Fastify + FastAPI services in InsightFlow", href: "/projects/insightflow" },
     ],
-    tools: ["Node.js", "Express", "NestJS", "Fastify", "FastAPI", "GraphQL", "REST", "Python", "JWT", "OAuth2"],
+    tools: ["Node.js", "Express", "NestJS", "Fastify", "FastAPI", "GraphQL", "REST", "Multi-tenancy", "Python", "JWT", "OAuth2"],
   },
   {
     domain: "Distributed systems",
-    evidence: [{ text: "6+ microservices over RabbitMQ RPC and events", href: "/#experience" }],
+    evidence: [{ text: "6+ microservices over RabbitMQ handling 5,000+ API requests/day at 99.9% uptime", href: "/#experience" }],
     tools: ["Microservices", "RabbitMQ", "BullMQ", "Redis", "AWS SQS", "Event-driven design"],
   },
   {
@@ -431,14 +436,14 @@ export const capabilities: Capability[] = [
     domain: "Cloud & DevOps",
     evidence: [
       { text: "Services on Kubernetes on AWS, with images in ECR", href: "/#experience" },
-      { text: "CI/CD that cut manual release effort ~60%", href: "/#experience" },
+      { text: "CI/CD making deployments 60% faster", href: "/#experience" },
     ],
     tools: ["Docker", "Kubernetes", "AWS (EC2, S3, Lambda, SQS)", "GitHub Actions", "Render"],
   },
   {
     domain: "Payments & auth",
     evidence: [
-      { text: "Stripe payments and asynchronous order processing at Sasefied", href: "/#experience" },
+      { text: "Stripe payments (1,000+ transactions, INR 1 lakh+) and 1,000+ order confirmations at Sasefied", href: "/#experience" },
       { text: "OAuth2 social login and payment gateway integrations at E-SUTRA", href: "/#experience" },
     ],
     tools: ["Stripe", "PayPal", "JWT", "OAuth2"],

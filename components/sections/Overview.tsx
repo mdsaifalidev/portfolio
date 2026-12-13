@@ -1,9 +1,11 @@
-// The datasheet's features: four results from production systems, each traceable to a role below.
+// The datasheet's features: measured results from production systems, each traceable to a role below.
 const features = [
-  { value: "-20%", note: "p95 REST API latency in production, from indexing and query work" },
-  { value: "6+", note: "microservices over RabbitMQ, shipped to Kubernetes on AWS" },
-  { value: "80%+", note: "test coverage, with ~60% less manual release effort" },
-  { value: "~40%", note: "faster page loads via PostgreSQL tuning, Redis caching and TanStack Query" },
+  { value: "-30%", note: "internal search time across 5+ organizations, 100+ employees and 10,000+ documents (multi-tenant RAG)" },
+  { value: "-40%", note: "API integration time with a read-only MCP server on PyPI and npm (500+ downloads, 20+ developers)" },
+  { value: "-20%", note: "p95 REST API latency in production, from database indexes and query rewrites" },
+  { value: "5,000+", note: "API requests/day at 99.9% uptime across 6+ RabbitMQ microservices on Kubernetes (AWS)" },
+  { value: "60%", note: "faster deployments with GitHub Actions CI/CD, raising test coverage to 80%+" },
+  { value: "~40%", note: "faster page loads via PostgreSQL tuning, Redis caching and TanStack Query (plus 1,000+ Stripe orders)" },
 ];
 
 export function Overview() {
@@ -14,7 +16,7 @@ export function Overview() {
           Measured, not claimed
         </h2>
         <p className="max-w-[34ch] lg:col-span-3 lg:col-start-10">
-          Four results from production systems I designed or shipped. Each one comes from a role below and from my
+          Six results from production systems I designed or shipped. Each one comes from a role below and from my
           resume.
         </p>
       </div>
@@ -24,7 +26,7 @@ export function Overview() {
           <caption className="sr-only">Features: measured results</caption>
           <tbody>
             {features.map((f) => (
-              <tr key={f.value} className="border-b border-border last:border-0" /* real table rows, taste-skill-ignore */>
+              <tr key={f.note} className="border-b border-border last:border-0" /* real table rows, taste-skill-ignore */>
                 <td className="num px-5 py-5 align-baseline text-step-3 leading-none font-bold tracking-[-0.03em]">{f.value}</td>
                 <th scope="row" className="px-5 py-5 align-baseline text-step-1 font-normal sm:text-step-2 sm:leading-tight">
                   {f.note}

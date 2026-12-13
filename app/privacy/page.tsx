@@ -29,8 +29,8 @@ export default function PrivacyPage() {
         <ul>
           <li>a total visit count;</li>
           <li>
-            an estimate of unique visitors, made by adding a salted hash of your IP address to a HyperLogLog counter - a
-            data structure that can estimate how many distinct values it has seen but cannot list or recover them;
+            an estimate of unique visitors, calculated by adding a salted hash of your IP address to a HyperLogLog
+            counter (a data structure that estimates distinct counts without storing or recovering individual values);
           </li>
           <li>your country, from the hosting provider&apos;s geolocation (country level only).</li>
         </ul>

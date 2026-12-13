@@ -2,9 +2,9 @@
 
 ## The problem
 
-Traditional BI tools make you do the setup before you get an answer: configure a connector, model the data, then build charts by hand. InsightFlow skips that. Upload a CSV or Excel file (up to 100 MB) and you get an automatically generated dashboard - columns profiled, charts ranked by relevance, filters applied across every widget - plus a written executive brief.
+Traditional BI tools require a long setup before showing any chart: configure a connector, model the data, then build each view by hand. InsightFlow skips that setup. Upload a CSV or Excel file (up to 100 MB) and it generates a dashboard with profiled columns, ranked charts, and shared filters across every widget, plus a written executive brief.
 
-The hard constraint was trust. An AI-written summary of your data is only useful if its numbers are right, so InsightFlow follows one rule: **every number is computed, never written by the model**.
+An AI-written summary of your data is only useful when its numbers are accurate, so InsightFlow enforces one rule: **code computes every figure before the model writes a word**.
 
 <Metrics
   items={[
@@ -22,29 +22,29 @@ InsightFlow is a polyglot system in a pnpm + Turborepo monorepo: TypeScript for 
   <InsightFlowArchitecture />
 </Figure>
 
-- **web** (Next.js 16) - UI, server-side data loading and route protection.
-- **gateway** (nginx) - path routing, rate limiting and SSE passthrough.
-- **auth-node** (Fastify) - sessions, RS256 JWT issuance and audit logs.
-- **data-py** (FastAPI) - upload intake, dataset and query APIs, job progress over SSE.
-- **data-worker** (ARQ) - the ingest pipeline, dashboard generation and AI insights.
-- **PostgreSQL**, **Redis** and **S3-compatible object storage** for state, jobs and files.
+- `web` (Next.js 16) handles the UI, server-side data loading, and route protection.
+- `gateway` (nginx) handles path routing, rate limiting, and SSE passthrough.
+- `auth-node` (Fastify) manages sessions, RS256 JWT issuance, and audit logs.
+- `data-py` (FastAPI) serves upload intake, dataset and query APIs, and job progress over SSE.
+- `data-worker` (ARQ) runs the ingest pipeline, dashboard generation, and AI insights.
+- PostgreSQL, Redis, and S3-compatible object storage store state, jobs, and uploaded files.
 
-One property shaped everything else: **services never call each other synchronously**. data-py verifies JWTs locally using auth-node's public key from its JWKS endpoint (cached, and refreshed when it sees an unknown key ID). When a user is deleted, auth-node publishes an event on Redis instead of calling other services.
+Services never call each other synchronously. `data-py` verifies JWTs locally using `auth-node`'s public key from its JWKS endpoint (cached and refreshed whenever it encounters an unknown key ID). When a user is deleted, `auth-node` publishes an event on Redis instead of calling other services directly.
 
 ## From upload to dashboard
 
-1. **Upload.** Multipart chunks stream straight to object storage in 8 MB parts while data-py receives them. The API answers `202 Accepted` with the dataset's metadata and enqueues an ingest job - the request never waits for processing.
-2. **Ingest.** The worker runs an idempotent pipeline - `parsing` (Polars for CSV, fastexcel for XLSX) -> `profiling` (type inference and column profiles) -> `building_dashboard` -> `generating_insight` -> `ready`. Failed jobs retry up to three times with backoff and always restart clean.
-3. **Progress.** Each stage publishes to Redis pub/sub, and data-py streams it to the browser over Server-Sent Events, so the user watches the dashboard being built.
-4. **Query.** A single `POST /datasets/{id}/query` carries every widget's spec plus the shared filters. Polars evaluates all of them against the cached Parquet file in one request, so changing a filter is one round trip, not one per chart.
+1. **Upload.** Multipart chunks stream straight to object storage in 8 MB parts while `data-py` receives them. The API returns `202 Accepted` with the dataset metadata and enqueues an ingest job so the request never waits for processing.
+2. **Ingest.** The worker runs an idempotent pipeline: `parsing` (Polars for CSV, fastexcel for XLSX) -> `profiling` (type inference and column profiles) -> `building_dashboard` -> `generating_insight` -> `ready`. Failed jobs retry up to three times with backoff and restart cleanly.
+3. **Progress.** Each stage publishes to Redis pub/sub, and `data-py` streams updates to the browser over Server-Sent Events as the dashboard builds.
+4. **Query.** A single `POST /datasets/{id}/query` carries every widget's spec plus the shared filters. Polars evaluates all of them against the cached Parquet file in one request, so changing a filter takes one round trip across the whole dashboard.
 
 ## Grounded AI briefs
 
-The brief is where most "AI dashboard" products go wrong: language models are fluent with numbers they never computed. InsightFlow separates **computing facts** from **narrating them**.
+AI dashboard briefs often go wrong because language models output plausible numbers they never calculated. InsightFlow separates computing facts from writing the narrative.
 
-1. **Facts engine (Polars).** Computes totals, period-over-period deltas and their drivers, robust z-score anomalies and category shares. Every fact gets an ID and, where relevant, a reference to the widget and data point it came from.
-2. **LLM adapter.** Turns those facts into a summary, findings and suggested questions using Gemini (or a mock in development). The model cites numbers only as `{{factId}}` placeholders, which the UI resolves and links back to the chart.
-3. **Validator.** Rejects any number that appears outside a fact reference - including bare dates and numerals. Ungrounded sentences trigger a retry with feedback or are removed. If the brief still fails, it falls back to a template.
+1. **Facts engine (Polars).** Computes totals, period-over-period deltas and their drivers, robust z-score anomalies, and category shares. Each fact gets an ID and, where relevant, a reference to the widget and data point it came from.
+2. **LLM adapter.** Turns those facts into a summary, findings, and suggested questions using Gemini (or a mock in development). The model cites numbers only as `{{factId}}` placeholders, which the UI resolves and links back to the chart.
+3. **Validator.** Rejects any number that appears outside a fact reference, including bare dates and numerals. Ungrounded sentences trigger a retry with feedback or are removed; if the brief still fails, InsightFlow falls back to a template.
 
 ```text title="Illustrative output shape (not the production prompt)"
 Revenue rose {{f_total_delta}} versus the previous period, driven mostly by
@@ -52,26 +52,26 @@ Revenue rose {{f_total_delta}} versus the previous period, driven mostly by
 ```
 
 <Callout type="tip" title="Why this works">
-  The model is used for what it's good at - language and emphasis - while arithmetic stays in code that can be tested. Every figure a reader sees can be traced to a computed fact.
+  The model handles language and emphasis while arithmetic stays in testable code, so every figure in the brief traces back to a computed fact.
 </Callout>
 
 ## Key decisions
 
-Each of these is recorded as an Architecture Decision Record in the repo.
+Each decision is recorded as an Architecture Decision Record in the repo.
 
-- **Schema per service** (ADR-006) - `auth` and `analytics` live in separate PostgreSQL schemas, each with its own database role.
-- **Custom RS256 JWT + JWKS** (ADR-007) - short-lived (15-minute) access tokens held in memory, rotating refresh cookies, and reuse detection: replaying a rotated refresh token revokes its whole family.
-- **SSE for job progress** (ADR-008) - pipeline stages stream from data-py to the browser as Server-Sent Events, through the gateway.
-- **Provider-agnostic LLM** (ADR-010) - the adapter hides the provider, so development and tests run against a mock.
-- **Deferring rollups** (ADR-011) - pre-aggregated metric rollups were planned, but single-request, multi-widget Polars queries over cached Parquet already meet the p95 target, so they were deferred.
-- **MSW and per-service mock switches** (ADR-009, ADR-013) - the UI was built first against mock handlers that mirror the API contract, and each service can be swapped for its mock independently.
-- **Fastify over Express, Drizzle over Prisma, Polars over pandas** (ADR-002, 003, 004).
+- Schema per service (ADR-006): `auth` and `analytics` live in separate PostgreSQL schemas, each with its own database role.
+- Custom RS256 JWT + JWKS (ADR-007): short-lived (15-minute) access tokens held in memory, rotating refresh cookies, and reuse detection that revokes the whole token family if a rotated token is replayed.
+- SSE for job progress (ADR-008): pipeline stages stream from `data-py` to the browser as Server-Sent Events through the gateway.
+- Provider-agnostic LLM (ADR-010): the adapter hides the provider so development and tests can run against a mock.
+- Deferring rollups (ADR-011): pre-aggregated metric rollups were planned, but single-request, multi-widget Polars queries over cached Parquet already meet the p95 target, so they were deferred.
+- MSW and per-service mock switches (ADR-009, ADR-013): the UI was built first against mock handlers that mirror the API contract, and each service can be swapped for its mock independently.
+- Fastify over Express, Drizzle over Prisma, Polars over pandas (ADR-002, 003, 004).
 
 {/* TODO(Saif): add one line on *why* for Fastify / Drizzle / Polars from the ADRs. */}
 
 ## Performance
 
-Measured - never estimated - on development containers with a 1-million-row, 86.7 MB CSV.
+Measured on development containers with a 1-million-row, 86.7 MB CSV.
 
 | Measurement | Result | Target |
 | --- | --- | --- |
@@ -89,14 +89,14 @@ Three optimisations did most of the work:
 
 ## Testing
 
-- **189 automated tests** - 105 pytest tests using Testcontainers against real PostgreSQL and Redis, 71 Vitest tests and 13 hybrid tests.
-- **Two Playwright suites** - one against MSW mocks for fast UI feedback, one end-to-end against the real services.
-- **CI** checks the OpenAPI contracts for drift and runs the end-to-end suite against production images, not dev builds.
+- **189 automated tests**: 105 pytest tests using Testcontainers against real PostgreSQL and Redis, 71 Vitest tests, and 13 hybrid tests.
+- **Two Playwright suites**: one against MSW mocks for fast UI feedback, and one end-to-end against the real services.
+- **CI** checks the OpenAPI contracts for drift and runs the end-to-end suite against production images.
 
 ## Takeaways
 
-- **Keep computation out of the model.** Treat the LLM as a narrator over verified facts and validate its output like any other untrusted input.
-- **Async by default.** A `202` plus a job and a progress stream made a 12-second pipeline feel responsive, and kept services decoupled.
-- **Measure before optimising.** Each of the three big wins came from a benchmark that pointed at the exact bottleneck.
+- Keep computation out of the model: treat the LLM as a narrator over verified facts and validate its output like any other untrusted input.
+- Make long pipelines async by default: returning `202` with a job and progress stream kept services decoupled and made a 12-second pipeline feel responsive.
+- Measure before optimising: each of the three main performance wins came from a benchmark pointing at the exact bottleneck.
 
 {/* TODO(Saif): personalise the takeaways - what surprised you, what you'd change next. */}

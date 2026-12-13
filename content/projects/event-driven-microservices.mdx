@@ -3,13 +3,13 @@
 
 ## Context
 
-I designed and built a Node.js/Express.js backend as **6+ microservices**, then took it all the way to production on Kubernetes in AWS - including the CI/CD that made releasing it routine.
+I designed and built a Node.js/Express.js backend as **6+ microservices** handling **5,000+ API requests/day** at **99.9% uptime**, then took it to production on Kubernetes in AWS with CI/CD handling every release.
 
 <Metrics
   items={[
-    { value: "**~60%**", label: "Less manual release effort" },
+    { value: "**60%**", label: "Faster deployments" },
     { value: "**80%+**", label: "Test coverage" },
-    { value: "**6+**", label: "Services on Kubernetes" },
+    { value: "**5,000+ / day**", label: "API requests at 99.9% uptime" },
   ]}
 />
 
@@ -19,8 +19,8 @@ I designed and built a Node.js/Express.js backend as **6+ microservices**, then 
 
 Services communicate asynchronously over RabbitMQ using two patterns:
 
-- **Events** - a service publishes that something happened and any interested service reacts, without the publisher knowing who is listening.
-- **RPC** - request/reply over queues for cases where a caller needs an answer, without a direct HTTP dependency between services.
+- **Events**: a service publishes that something happened and any interested service reacts, without the publisher knowing who is listening.
+- **RPC**: request/reply over queues when a caller needs an answer without a direct HTTP dependency between services.
 
 This decoupled the core business logic: services can be deployed, scaled and fail independently.
 
@@ -43,13 +43,13 @@ This decoupled the core business logic: services can be deployed, scaled and fai
 
 ## CI/CD and testing
 
-I built **GitHub Actions** pipelines that run **Mocha/Chai** unit and integration suites on every change before building and shipping images. Automating the release path cut manual release effort by **~60%**, and growing the suites raised test coverage to **80%+**.
+I built **GitHub Actions** pipelines that run **Mocha/Chai** unit and integration suites on every change before building and shipping images. Automating the release path made deployments **60% faster**, and growing the suites raised test coverage to **80%+**.
 
 {/* TODO(Saif): pipeline stages, how deploys to Kubernetes were triggered, rollback strategy. */}
 
 ## Outcome
 
-- Independent, decoupled services that ship through an automated pipeline.
-- **~60%** less manual release effort and **80%+** test coverage.
+- Independent, decoupled services handling **5,000+ API requests/day** at **99.9% uptime**.
+- **60%** faster deployments and **80%+** test coverage.
 
 {/* TODO(Saif): lessons learned. */}

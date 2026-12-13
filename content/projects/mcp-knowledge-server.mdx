@@ -2,33 +2,41 @@
 
 ## Context
 
-AI coding assistants are only as good as the context they can reach. Developers integrating against a large API surface were getting plausible-looking but wrong answers: the wrong endpoint, the wrong auth scheme, a guessed request body. I built a **Model Context Protocol (MCP) server** so assistants can look up the real answer instead of inventing one.
+Developers integrating against a large API surface kept getting plausible-looking but wrong answers from AI coding assistants: the wrong endpoint, the wrong auth scheme, or a guessed request body. I built a **Model Context Protocol (MCP) server** so assistants can look up the real specification instead of inventing one.
 
-Developers ask in plain English from any MCP-capable assistant (Claude Code, Cursor, Codex, Gemini) and get back correct, auth-aware integration code.
+Developers ask in plain English from any MCP-capable assistant (Claude Code, Cursor, Codex, Gemini) and get back working, auth-aware integration code, cutting integration time by **40%**.
+
+<Metrics
+  items={[
+    { value: "**500+**", label: "PyPI & npm downloads" },
+    { value: "**20+**", label: "Developers using it" },
+    { value: "**40%**", label: "Faster API integration" },
+  ]}
+/>
 
 ## A deliberately read-only boundary
 
-The server serves **documentation only**. It never executes live calls, never moves funds and never reads balances. That one decision made it safe to put in front of AI agents: the worst an agent can do is read the docs.
+The server serves documentation only. It never executes live calls, moves funds, or reads balances. That boundary made it safe to put in front of AI agents because the worst an agent can do is read the docs.
 
 ## Turning a large API surface into one model
 
-- A normalisation pipeline merges overlapping and duplicated operations into one clean, queryable model.
-- Each operation keeps its resolved authentication scheme and request schema, so the assistant writes the right call the first time.
-- **Intent-based routing:** the server asks what the developer is building and limits results to that product area, so a request never resolves against the wrong API.
-- **White-label ready:** generated code uses a developer-supplied `BASE_URL` and exact request shapes, instead of hard-coded hosts or guessed nested bodies.
+- A normalisation pipeline merges overlapping and duplicated operations into one queryable model.
+- Each operation keeps its resolved authentication scheme and request schema, so assistants write the right call without guessing.
+- Intent-based routing asks what the developer is building and limits results to that product area so queries resolve against the right API.
+- Generated code uses a developer-supplied `BASE_URL` and exact request shapes instead of hard-coded hosts or guessed nested bodies.
 
 ## Shipping and testing
 
-The server ships as two published packages from one source of truth:
+The server ships as two published packages from one source of truth (**500+ downloads**, **20+ developers**):
 
 - **Python on PyPI**, built with **FastMCP**.
 - **TypeScript on npm**, built with **@modelcontextprotocol/sdk**.
 
-Both come from one shared generated model, so they always give the same answers, and a regression test suite checks them.
+Both come from one shared generated model, so they return the same answers and pass the same regression test suite.
 
 ## What I learned
 
-- Read-only is a feature: it turned a security conversation into a five-minute one.
-- Retrieval quality depends on modelling the source data well, not on the model.
+- Keeping the server read-only turned a long security review into a five-minute one.
+- Modelling the source data cleanly improved retrieval more than changing models did.
 
 {/* TODO(Saif): personalise; add who used it (anonymised). */}

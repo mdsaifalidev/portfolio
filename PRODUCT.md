@@ -32,7 +32,7 @@ The site demonstrates the skill it advertises: its own assistant answers questio
 - Must stay visibly distinct from a colleague's green terminal-style portfolio.
 
 ## Evidence on Hand
-- Metrics in `content/profile.ts`: p95 REST latency −20%, 6+ microservices, ~60% less manual release effort, 80%+ coverage, ~40% faster page loads; InsightFlow p95 368–377 ms, 1M rows in ~12 s, 189 tests; Portfolio AI Assistant ~1.2 s first token.
+- Metrics in `content/profile.ts`: multi-tenant RAG serving 5+ orgs, 100+ employees, 10,000+ docs, 30% faster search; MCP server 500+ downloads, 20+ developers, 40% faster integration; p95 REST latency −20%; 6+ microservices handling 5,000+ req/day at 99.9% uptime; 60% faster deployments, 80%+ coverage; 1,000+ Stripe transactions (INR 1 lakh+) and ~40% faster page loads; InsightFlow p95 368–377 ms, 1M rows in ~12 s, 189 tests; Portfolio AI Assistant ~1.2 s first token, 24/24 eval.
 - Screenshots: `public/projects/insightflow.jpg`, `public/projects/mock-interview-ai.jpg`. Résumé: `public/MD_SAIF_ALI_Resume.pdf`.
 - Portrait: Saif will provide `public/me.jpg` (not yet present).
 - Absent, never to be fabricated: testimonials, employer logos, client names, press, follower counts.
