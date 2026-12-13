@@ -20,6 +20,8 @@ const SUGGESTIONS = [
 
 const transport = new DefaultChatTransport<ChatMessage>({ api: "/api/chat" });
 
+const RATE_LIMIT_RE = /(lot of questions|rate limit|daily|429|try again later|try again tomorrow|shortly|busy right now)/i;
+
 const textOf = (m: ChatMessage) => m.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
 
 export function ChatPanel({
@@ -35,7 +37,7 @@ export function ChatPanel({
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [input, setInput] = useState("");
-  const { messages, sendMessage, status, stop, error, regenerate } = useChat<ChatMessage>({ transport });
+  const { messages, setMessages, sendMessage, status, stop, error, regenerate, clearError } = useChat<ChatMessage>({ transport });
   const busy = status === "submitted" || status === "streaming";
 
   // Drive the native <dialog> from React state: it provides the focus trap, Esc and inert background.
@@ -100,21 +102,47 @@ export function ChatPanel({
               Answers come from his CV and case studies, with sources. AI can make mistakes.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close assistant"
-            className="pressable inline-flex size-10 shrink-0 items-center justify-center text-muted hover:bg-surface hover:text-text"
-          >
-            <X className="size-4" />
-          </button>
+          <div className="flex shrink-0 items-center gap-1">
+            {messages.length > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (busy) stop();
+                  clearError();
+                  setMessages([]);
+                  inputRef.current?.focus();
+                }}
+                aria-label="Reset chat"
+                title="Reset chat"
+                className="pressable inline-flex size-10 shrink-0 items-center justify-center text-muted hover:bg-surface hover:text-text"
+              >
+                <RotateCcw className="size-4" aria-hidden="true" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close assistant"
+              className="pressable inline-flex size-10 shrink-0 items-center justify-center text-muted hover:bg-surface hover:text-text"
+            >
+              <X className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </header>
 
-        <div ref={logRef} role="log" aria-live="polite" className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 text-sm leading-relaxed">
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {status === "submitted"
+            ? "Searching my CV and case studies."
+            : status === "ready" && answered
+              ? "Answer ready."
+              : ""}
+        </div>
+
+        <div ref={logRef} className="flex-1 space-y-6 overflow-y-auto overscroll-contain px-5 py-6 text-step-0 leading-relaxed">
           {messages.length === 0 && (
             <div>
               <p>
-                Hi! I can answer questions about Saif&apos;s experience, projects and skills - try one of these:
+                Hi! I can answer questions about Saif&apos;s experience, projects and skills. Try one of these:
               </p>
               <ul className="mt-4 space-y-2">
                 {SUGGESTIONS.map((s) => (
@@ -175,14 +203,24 @@ export function ChatPanel({
           {error && (
             <div className="border border-warn/40 bg-warn/10 p-3 text-text">
               <p>{error.message || "Something went wrong."}</p>
-              <button
-                type="button"
-                onClick={() => regenerate()}
-                className="mt-2 inline-flex items-center gap-1.5 text-step-0 text-accent hover:underline"
-              >
-                <RotateCcw className="size-3.5" aria-hidden="true" />
-                Try again
-              </button>
+              {RATE_LIMIT_RE.test(error.message ?? "") ? (
+                <p className="mt-2 text-step-0">
+                  Need an answer sooner? Email{" "}
+                  <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1 text-accent hover:underline">
+                    <Mail className="size-3.5" aria-hidden="true" />
+                    {profile.email}
+                  </a>
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => regenerate()}
+                  className="mt-2 inline-flex items-center gap-1.5 text-step-0 text-accent hover:underline"
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Try again
+                </button>
+              )}
             </div>
           )}
 
@@ -204,7 +242,7 @@ export function ChatPanel({
           }}
           className="border-t border-border p-4" /* data-ui panel divider, taste-skill-ignore */
         >
-          <div className="flex items-end gap-2 border border-border bg-surface p-2 focus-within:border-accent">
+          <div className="flex items-end gap-2 border border-border bg-surface p-2 focus-within:border-accent focus-within:outline-2 focus-within:outline-accent">
             <label htmlFor="chat-input" className="sr-only">
               Your question
             </label>
@@ -223,8 +261,8 @@ export function ChatPanel({
                   send(input);
                 }
               }}
-              placeholder="Ask about Saif's experience..."
-              className="field-sizing-content max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-text placeholder:text-muted pointer-coarse:text-base focus:outline-none"
+              placeholder="Ask about Saif's experience…"
+              className="field-sizing-content max-h-32 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-step-0 text-text placeholder:text-muted pointer-coarse:text-step-1 focus:outline-none"
             />
             {busy ? (
               <button
@@ -233,7 +271,7 @@ export function ChatPanel({
                 aria-label="Stop generating"
                 className="pressable inline-flex size-9 shrink-0 items-center justify-center border border-border text-text hover:border-accent"
               >
-                <Square className="size-3.5" />
+                <Square className="size-3.5" aria-hidden="true" />
               </button>
             ) : (
               <button
@@ -242,7 +280,7 @@ export function ChatPanel({
                 aria-label="Send question"
                 className="pressable inline-flex size-9 shrink-0 items-center justify-center bg-accent text-bg disabled:opacity-40"
               >
-                <ArrowUp className="size-4" />
+                <ArrowUp className="size-4" aria-hidden="true" />
               </button>
             )}
           </div>

@@ -14,8 +14,9 @@ export function Avatar({ size = 56, className }: { size?: number; className?: st
       <Image
         src={PORTRAIT}
         alt={`Portrait of ${profile.name}`}
-        width={size * 2}
-        height={size * 2}
+        width={size}
+        height={size}
+        sizes={`${size}px`}
         style={{ width: size, height: size }}
         className={cn("object-cover", className)}
       />

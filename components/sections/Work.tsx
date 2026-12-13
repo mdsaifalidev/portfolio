@@ -42,16 +42,16 @@ function platformFolder(p: Platform, anchor?: string): Folder {
     lead: p.tagline,
     details: (
       <>
-        <ul className="space-y-2">
+        {p.metric && (
+          <p className="mb-5 text-step-2 leading-tight">
+            <Rich text={p.metric} />
+          </p>
+        )}
+        <ul className="list-disc space-y-2 pl-5">
           {[...p.contribution, ...p.decisions].map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {p.metric && (
-          <p className="mt-5 text-step-2 leading-tight">
-            <Rich text={p.metric} />
-          </p>
-        )}
         {p.stack.length > 0 && <p className="mt-5 text-step-0 text-muted">{p.stack.join(", ")}</p>}
         {href && (
           <Link href={href} className="pressable link mt-5 inline-flex items-center gap-1 font-semibold">
@@ -115,13 +115,21 @@ function projectFolder(p: Project, anchor?: string): Folder {
   };
 }
 
+const NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
+
 /**
  * Work filed as folders: full-width bands, each led by a shouldered tab, platforms first, then projects.
  */
 export function Work() {
+  const visiblePlatforms = getPlatforms();
+  const visibleProjects = projects.filter(isVisible);
+  const platformCount = visiblePlatforms.length;
+  const platformLabel =
+    platformCount === 1 ? "One platform" : `${NUMBER_WORDS[platformCount] ?? platformCount} platforms`;
+
   const folders: Folder[] = [
-    ...getPlatforms().map((p, i) => platformFolder(p, i === 0 ? "platforms" : undefined)),
-    ...projects.filter(isVisible).map((p, i) => projectFolder(p, i === 0 ? "projects" : undefined)),
+    ...visiblePlatforms.map((p, i) => platformFolder(p, i === 0 ? "platforms" : undefined)),
+    ...visibleProjects.map((p, i) => projectFolder(p, i === 0 ? "projects" : undefined)),
   ];
 
   return (
@@ -131,8 +139,14 @@ export function Work() {
           Selected work
         </h2>
         <p className="mt-5 max-w-[56ch] text-step-1">
-          Two platforms I built with the team at {company} (product names withheld under company policy), then
-          the projects I designed and shipped on my own.
+          {platformCount > 0 ? (
+            <>
+              {platformLabel} I built with the team at {company} (product names withheld under company policy), then the
+              projects I designed and shipped on my own.
+            </>
+          ) : (
+            <>Projects I designed and shipped on my own.</>
+          )}
         </p>
       </div>
 
@@ -147,15 +161,17 @@ export function Work() {
               className="scroll-mt-4"
             >
               {/* The tab: a shouldered shape rising from the band's top edge. */}
-              <div
-                className={cn(
-                  "ml-5 w-fit max-w-[calc(100%-2.5rem)] px-6 pt-2.5 pb-1 [clip-path:polygon(0_100%,0.75rem_0,calc(100%-0.75rem)_0,100%_100%)] sm:ml-8 lg:ml-12",
-                  ink ? "ink-field" : "bg-surface",
-                )}
-              >
-                <h3 id={`folder-${f.key}`} className="text-step-2 leading-tight font-bold tracking-[-0.015em] text-balance">
-                  {f.title}
-                </h3>
+              <div className="mx-auto max-w-[90rem] px-5 sm:px-8 lg:px-12">
+                <div
+                  className={cn(
+                    "w-fit max-w-full px-6 pt-2.5 pb-1 [clip-path:polygon(0_100%,0.75rem_0,calc(100%-0.75rem)_0,100%_100%)]",
+                    ink ? "ink-field" : "bg-surface",
+                  )}
+                >
+                  <h3 id={`folder-${f.key}`} className="text-step-2 leading-tight font-bold tracking-[-0.015em] text-balance">
+                    {f.title}
+                  </h3>
+                </div>
               </div>
               <div className={ink ? "ink-field" : "bg-surface"}>
                 <div className="mx-auto max-w-[90rem] px-5 pt-3 pb-14 sm:px-8 lg:px-12 lg:pb-24">

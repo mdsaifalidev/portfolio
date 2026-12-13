@@ -42,7 +42,7 @@ export function Stub({ items }: { items: NavItem[] }) {
 
   return (
     <div className="ink-field fixed right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-40 sm:right-5 flex items-stretch shadow-[0_12px_32px_rgb(0_0_0/0.28)] select-none lg:bottom-5"> {/* floats over the page: taste-skill-ignore */}
-      <Link href="/" className="pressable condensed flex items-center bg-accent px-3 text-lg text-accent-ink" aria-label="Md. Saif Ali, home">
+      <Link href="/" className="pressable condensed flex min-h-11 items-center bg-accent px-3 text-step-2 text-accent-ink" aria-label="Md. Saif Ali, home">
         MSA
       </Link>
 
@@ -55,7 +55,7 @@ export function Stub({ items }: { items: NavItem[] }) {
               href={onHome ? `#${id}` : `/#${id}`}
               aria-current={isActive ? "location" : undefined}
               className={cn(
-                "pressable flex items-center px-3 text-step-0 font-medium hover:bg-field-tone",
+                "pressable flex min-h-11 items-center px-3 text-step-0 font-medium hover:bg-field-tone",
                 isActive && "bg-field-tone text-field-accent",
               )}
             >
@@ -73,7 +73,7 @@ export function Stub({ items }: { items: NavItem[] }) {
         }}
         onPointerEnter={preloadChatPanel}
         onFocus={preloadChatPanel}
-        className="pressable flex items-center px-3 py-2.5 text-step-0 font-semibold text-field-accent hover:bg-field-tone"
+        className="pressable flex min-h-11 items-center px-3 py-2.5 text-step-0 font-semibold text-field-accent hover:bg-field-tone"
       >
         Ask
       </button>
@@ -83,14 +83,14 @@ export function Stub({ items }: { items: NavItem[] }) {
         onClick={openPalette}
         aria-label="Open command menu"
         aria-keyshortcuts="Control+K Meta+K"
-        className="pressable flex items-center gap-2 px-3 text-step-0 hover:bg-field-tone"
+        className="pressable flex min-h-11 min-w-11 items-center justify-center gap-2 px-3 text-step-0 hover:bg-field-tone"
       >
         <Menu className="size-4 lg:hidden" aria-hidden="true" />
         <Search className="hidden size-4 lg:block" aria-hidden="true" />
         <span className="hidden text-field-muted xl:inline">Ctrl K</span>
       </button>
 
-      <ThemeToggle className="flex items-center px-3 hover:bg-field-tone" />
+      <ThemeToggle className="flex min-h-11 min-w-11 items-center px-3 hover:bg-field-tone" />
     </div>
   );
 }

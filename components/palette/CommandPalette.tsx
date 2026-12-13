@@ -25,11 +25,53 @@ import { toggleTheme } from "@/lib/theme";
 const groupIcons = { Navigate: Hash, Projects: FolderGit2, Writing: NotebookPen, Links: ArrowUpRight };
 
 const itemClass =
-  "flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm text-text data-[selected=true]:bg-surface data-[selected=true]:text-accent";
+  "flex cursor-pointer items-center gap-3 px-3 py-2.5 text-step-0 text-text data-[selected=true]:bg-surface data-[selected=true]:text-accent";
+
+function ActionsGroup({
+  copied,
+  onAskAi,
+  onOpenResume,
+  onEmail,
+  onCopyEmail,
+  onToggleTheme,
+}: {
+  copied: boolean;
+  onAskAi: () => void;
+  onOpenResume: () => void;
+  onEmail: () => void;
+  onCopyEmail: () => void;
+  onToggleTheme: () => void;
+}) {
+  return (
+    <Command.Group heading="Actions">
+      <Command.Item value="action-ask-ai" keywords={["ask", "ai", "assistant", "chat"]} onSelect={onAskAi} className={itemClass}>
+        <Sparkles className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        Ask my AI
+      </Command.Item>
+      <Command.Item value="action-resume" keywords={["resume", "cv", "pdf", "download"]} onSelect={onOpenResume} className={itemClass}>
+        <FileText className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        Open resume (PDF)
+      </Command.Item>
+      <Command.Item value="action-email" keywords={["email", "mail", "contact", "hire"]} onSelect={onEmail} className={itemClass}>
+        <Mail className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        Email Saif
+      </Command.Item>
+      <Command.Item value="action-copy-email" keywords={["copy", "email", "contact", profile.email]} onSelect={onCopyEmail} className={itemClass}>
+        <Copy className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        {copied ? "Email copied" : "Copy email address"}
+      </Command.Item>
+      <Command.Item value="action-theme" keywords={["theme", "dark", "light", "mode"]} onSelect={onToggleTheme} className={itemClass}>
+        <Moon className="size-4 shrink-0 text-muted" aria-hidden="true" />
+        Toggle light / dark theme
+      </Command.Item>
+    </Command.Group>
+  );
+}
 
 export function CommandPalette({ items, open, onClose }: { items: PaletteItem[]; open: boolean; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [copied, setCopied] = useState(false);
@@ -41,12 +83,26 @@ export function CommandPalette({ items, open, onClose }: { items: PaletteItem[];
       setSearch("");
       setCopied(false);
       dialog.showModal();
-      inputRef.current?.focus();
+      if (!window.matchMedia("(pointer: coarse)").matches) {
+        inputRef.current?.focus();
+      }
     }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  const close = () => dialogRef.current?.close();
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const close = () => {
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = undefined;
+    }
+    dialogRef.current?.close();
+  };
 
   const go = (item: PaletteItem) => {
     close();
@@ -61,6 +117,47 @@ export function CommandPalette({ items, open, onClose }: { items: PaletteItem[];
 
   const question = search.trim();
 
+  const handleAskAi = () => {
+    close();
+    openChat();
+  };
+
+  const handleOpenResume = () => {
+    close();
+    trackEvent("resume_download", { label: "palette" });
+    window.open(profile.resume, "_blank", "noopener");
+  };
+
+  const handleEmail = () => {
+    close();
+    window.location.assign(`mailto:${profile.email}`);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(close, 700);
+    } catch {
+      window.location.assign(`mailto:${profile.email}`);
+    }
+  };
+
+  const handleToggleTheme = () => {
+    toggleTheme();
+    close();
+  };
+
+  const actionsProps = {
+    copied,
+    onAskAi: handleAskAi,
+    onOpenResume: handleOpenResume,
+    onEmail: handleEmail,
+    onCopyEmail: handleCopyEmail,
+    onToggleTheme: handleToggleTheme,
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -72,22 +169,22 @@ export function CommandPalette({ items, open, onClose }: { items: PaletteItem[];
         if (e.target === dialogRef.current) close();
       }}
     >
-      <Command label="Command menu" loop className="flex max-h-[min(70vh,32rem)] flex-col">
-        <div className="flex items-center gap-3 border-b border-border px-4"> {/* data-ui panel divider, taste-skill-ignore */}
+      <Command label="Command menu" loop className="flex max-h-[min(75vh,36rem)] flex-col">
+        <div className="flex items-center gap-3 border-b border-border px-4 focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-accent"> {/* data-ui panel divider, taste-skill-ignore */}
           <Search className="size-4 shrink-0 text-muted" aria-hidden="true" />
           <Command.Input
             ref={inputRef}
             enterKeyHint="go"
             value={search}
             onValueChange={setSearch}
-            placeholder="Search the site, or ask my AI a question..."
-            className="h-12 w-full bg-transparent text-sm text-text placeholder:text-muted focus:outline-none pointer-coarse:text-base"
+            placeholder="Search the site, or ask my AI a question…"
+            className="h-12 w-full bg-transparent text-step-1 text-text placeholder:text-muted focus:outline-none"
           />
           <kbd className="border border-border px-1.5 py-0.5 text-step-0 text-muted">Esc</kbd>
         </div>
 
-        <Command.List className="overflow-y-auto overscroll-contain p-2 [scrollbar-width:thin]">
-          <Command.Empty className="px-3 py-6 text-center text-sm">No matches - press Enter to ask my AI instead.</Command.Empty>
+        <Command.List className="overflow-y-auto overscroll-contain p-2 pb-3 [scrollbar-width:thin]">
+          <Command.Empty className="px-3 py-6 text-center text-step-0 text-muted">No matches. Press Enter to ask my AI instead.</Command.Empty>
 
           {question && (
             <Command.Group heading="Assistant" forceMount>
@@ -109,6 +206,8 @@ export function CommandPalette({ items, open, onClose }: { items: PaletteItem[];
             </Command.Group>
           )}
 
+          {!question && <ActionsGroup {...actionsProps} />}
+
           {groups.map(({ group, items }) => {
             const Icon = groupIcons[group];
             return (
@@ -125,50 +224,7 @@ export function CommandPalette({ items, open, onClose }: { items: PaletteItem[];
             );
           })}
 
-          <Command.Group heading="Actions">
-            <Command.Item value="action-ask-ai" keywords={["ask", "ai", "assistant", "chat"]} onSelect={() => { close(); openChat(); }} className={itemClass}>
-              <Sparkles className="size-4 shrink-0 text-muted" aria-hidden="true" />
-              Ask my AI
-            </Command.Item>
-            <Command.Item value="action-theme" keywords={["theme", "dark", "light", "mode"]} onSelect={() => { toggleTheme(); close(); }} className={itemClass}>
-              <Moon className="size-4 shrink-0 text-muted" aria-hidden="true" />
-              Toggle light / dark theme
-            </Command.Item>
-            <Command.Item
-              value="action-copy-email"
-              keywords={["copy", "email", "contact", profile.email]}
-              onSelect={async () => {
-                try {
-                  await navigator.clipboard.writeText(profile.email);
-                  setCopied(true);
-                  setTimeout(close, 700);
-                } catch {
-                  window.location.href = `mailto:${profile.email}`;
-                }
-              }}
-              className={itemClass}
-            >
-              <Copy className="size-4 shrink-0 text-muted" aria-hidden="true" />
-              {copied ? "Email copied" : "Copy email address"}
-            </Command.Item>
-            <Command.Item value="action-email" keywords={["email", "mail", "contact", "hire"]} onSelect={() => { close(); window.location.href = `mailto:${profile.email}`; }} className={itemClass}>
-              <Mail className="size-4 shrink-0 text-muted" aria-hidden="true" />
-              Email Saif
-            </Command.Item>
-            <Command.Item
-              value="action-resume"
-              keywords={["resume", "cv", "pdf", "download"]}
-              onSelect={() => {
-                close();
-                trackEvent("resume_download", { label: "palette" });
-                window.open(profile.resume, "_blank", "noopener");
-              }}
-              className={itemClass}
-            >
-              <FileText className="size-4 shrink-0 text-muted" aria-hidden="true" />
-              Open resume (PDF)
-            </Command.Item>
-          </Command.Group>
+          {question && <ActionsGroup {...actionsProps} />}
         </Command.List>
       </Command>
     </dialog>

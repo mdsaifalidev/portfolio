@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { openChat, preloadChatPanel } from "@/lib/chat-events";
 import { MAX_INPUT_CHARS } from "@/lib/rag/types";
 
-const EXAMPLES = ["Has he shipped an MCP server?", "Is he open to remote roles?"];
+const EXAMPLES = ["Has he shipped an MCP server?", "How does his multi-tenant RAG isolate data?", "Is he open to remote roles?"];
 
 /**
  * The datasheet's "typical application": a real question field on the first screen. The answer streams
@@ -30,7 +30,7 @@ export function AskField() {
           e.preventDefault();
           ask(question);
         }}
-        className="flex items-stretch bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+        className="flex items-stretch bg-surface has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-accent"
       >
         <label htmlFor="hero-ask" className="sr-only">
           Ask my AI about my work
@@ -45,7 +45,7 @@ export function AskField() {
           enterKeyHint="send"
           onChange={(e) => setQuestion(e.target.value)}
           onFocus={preloadChatPanel}
-          placeholder="Ask about my work..."
+          placeholder="Ask about my work…"
           className="min-w-0 flex-1 bg-transparent px-4 py-3.5 text-step-1 text-text placeholder:text-muted focus:outline-none"
         />
         <button
@@ -57,10 +57,10 @@ export function AskField() {
           <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </form>
-      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-step-0 text-muted">
+      <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-step-0 text-muted">
         <span>Try</span>
         {EXAMPLES.map((q) => (
-          <button key={q} type="button" onClick={() => ask(q)} className="pressable link text-text">
+          <button key={q} type="button" onClick={() => ask(q)} className="pressable link py-1 text-text">
             {q}
           </button>
         ))}

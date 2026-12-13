@@ -32,11 +32,17 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
   const project = getCaseStudy(slug);
   if (!project) notFound();
 
+  const published = getCaseStudies().filter((p) => !p.draft);
+  const idx = published.findIndex((p) => p.slug === slug);
+  const nextProject = idx >= 0 && published.length > 1 ? published[(idx + 1) % published.length] : undefined;
+
   const { default: Body } = await import(`@/content/projects/${slug}.mdx`);
 
   return (
     <ArticleShell
-      back={{ href: "/#projects", label: "All projects" }}
+      title={project.title}
+      back={project.kind === "work" ? { href: "/#platforms", label: "All platforms" } : { href: "/#projects", label: "All projects" }}
+      next={nextProject ? { href: `/projects/${nextProject.slug}`, label: nextProject.title } : undefined}
       headings={getHeadings("projects", slug)}
       draft={project.draft}
       header={
@@ -79,7 +85,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
                   alt={`Screenshot of ${project.title}`}
                   width={1280}
                   height={800}
-                  priority
                   sizes="(min-width: 768px) 68ch, 100vw"
                   className="mt-10 hidden dark:block"
                 />

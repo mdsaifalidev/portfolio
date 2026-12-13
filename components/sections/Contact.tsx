@@ -25,7 +25,7 @@ const links = [
 export function Contact() {
   return (
     <section id="contact" aria-labelledby="contact-heading" className="scroll-mt-0">
-      <div className="relative isolate sm:min-h-[70svh] lg:min-h-[100svh]">
+      <div className="relative isolate sm:min-h-[70svh] lg:min-h-[56svh]">
         <Image
           src={bridge}
           alt=""
@@ -38,7 +38,7 @@ export function Contact() {
         <Image src={bridge} alt="" sizes="100vw" placeholder="blur" className="aspect-[4/3] w-full object-cover object-[50%_60%] sm:hidden" />
         <div className="relative mx-4 -mt-12 sm:absolute sm:inset-x-8 sm:bottom-0 sm:left-auto sm:mx-0 sm:mt-0 sm:w-[24rem] sm:translate-y-20 lg:top-[60px] lg:right-[60px] lg:bottom-auto lg:translate-y-0">
           <div data-reveal className="bg-sheet p-8 text-text">
-            <h2 id="contact-heading" className="text-step-2 leading-tight font-light tracking-[-0.02em]">
+            <h2 id="contact-heading" className="text-step-2 leading-tight font-semibold tracking-[-0.02em]">
               Write to Saif
             </h2>
             <p className="mt-4">

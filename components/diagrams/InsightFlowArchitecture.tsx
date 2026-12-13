@@ -36,7 +36,7 @@ export function InsightFlowArchitecture() {
       tabIndex={0}
       role="region"
       aria-label="InsightFlow architecture diagram"
-      className="overflow-x-auto border border-border bg-surface/40 p-4 focus-visible:outline-accent"
+      className="overflow-x-auto bg-surface/40 p-4 focus-visible:outline-accent"
     >
       <svg
         viewBox="0 0 720 418"
@@ -74,7 +74,7 @@ export function InsightFlowArchitecture() {
               y={b.y}
               width={W}
               height={H}
-              rx={8}
+              rx={0}
               strokeWidth={b.accent ? 1.5 : 1}
               className={b.accent ? "fill-surface stroke-accent" : "fill-surface stroke-border"}
             />

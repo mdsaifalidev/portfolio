@@ -47,7 +47,7 @@ function Inline({ text, sources, onNavigate }: Props) {
         // Citation(s): [2] or [2, 7]
         const numbers = token.slice(1, -1).split(",").map((n) => Number(n.trim()));
         return (
-          <span key={i} className="whitespace-nowrap">
+          <span key={i} className="ml-1 inline-flex items-center gap-1 whitespace-nowrap">
             {numbers.map((n) => {
               const source = sources.find((s) => s.n === n);
               if (!source) return null;
@@ -58,7 +58,7 @@ function Inline({ text, sources, onNavigate }: Props) {
                   onClick={onNavigate}
                   title={source.title}
                   aria-label={`Source ${n}: ${source.title}`}
-                  className="ml-0.5 inline-flex size-4 -translate-y-0.5 items-center justify-center bg-accent-soft text-step-0 text-accent no-underline hover:bg-accent hover:text-bg"
+                  className="inline-flex min-h-6 min-w-6 items-center justify-center bg-accent-soft px-1 text-step-0 font-medium text-accent no-underline hover:bg-accent hover:text-bg"
                 >
                   {n}
                 </Link>

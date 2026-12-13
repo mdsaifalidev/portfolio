@@ -62,7 +62,7 @@ export function TelemetryPanel() {
   return (
     <div ref={ref}>
       {/* The ledger reads as one sentence: units tested to date. */}
-      <p className="num max-w-[30ch] text-step-2 leading-[1.15] tracking-[-0.015em]" aria-live="polite">
+      <p className="num max-w-[30ch] text-step-2 leading-[1.15] tracking-[-0.015em]">
         {stats && stats.visits === 0 ? (
           "No visits recorded yet. The count starts once the site is live."
         ) : stats ? (
@@ -94,7 +94,7 @@ export function TelemetryPanel() {
               {state.world.dots.map(([x, y, code], i) => {
                 const count = countByCode.get(code);
                 return count ? (
-                  <circle key={i} cx={x} cy={y} r={3.6} className="fill-accent" opacity={0.45 + 0.55 * (count / max)} />
+                  <circle key={i} cx={x} cy={y} r={3.6} className="fill-accent" opacity={0.72 + 0.28 * (count / max)} />
                 ) : (
                   <circle key={i} cx={x} cy={y} r={2.6} className="fill-[color-mix(in_srgb,var(--text),transparent_78%)]" />
                 );

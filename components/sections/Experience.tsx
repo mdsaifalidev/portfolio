@@ -21,7 +21,12 @@ export function Experience() {
               <li key={`${job.company}-${job.start}`}>
                 <details open={i === 0} className="group bg-surface">
                   <summary className="pressable flex min-h-14 items-center gap-4 px-[18px] py-3 hover:bg-[color-mix(in_srgb,var(--surface),var(--text)_6%)]">
-                    <span className="flex-1 font-semibold">{job.company}</span>
+                    <span className="flex-1">
+                      <span className="block font-semibold">{job.company}</span>
+                      <span className="block text-step-0 text-muted sm:hidden">
+                        {job.role} · <span className="num">{job.start} to {current ? "now" : job.end}</span>
+                      </span>
+                    </span>
                     <span className="num hidden text-step-0 text-muted sm:inline">
                       {job.start} to {current ? "now" : job.end}
                     </span>
@@ -54,7 +59,12 @@ export function Experience() {
           <li>
             <details className="group bg-surface">
               <summary className="pressable flex min-h-14 items-center gap-4 px-[18px] py-3 hover:bg-[color-mix(in_srgb,var(--surface),var(--text)_6%)]">
-                <span className="flex-1 font-semibold">Education and certification</span>
+                <span className="flex-1">
+                  <span className="block font-semibold">Education and certification</span>
+                  <span className="num block text-step-0 text-muted sm:hidden">
+                    BCA · {education.start} to {education.end}
+                  </span>
+                </span>
                 <span className="num hidden text-step-0 text-muted sm:inline">
                   {education.start} to {education.end}
                 </span>

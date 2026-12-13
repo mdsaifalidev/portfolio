@@ -1,18 +1,26 @@
-import { ArrowLeft, ArrowUpRight, PencilLine } from "lucide-react";
+"use client";
+
+import { ArrowLeft, ArrowRight, ArrowUpRight, PencilLine, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { profile } from "@/content/profile";
+import { trackEvent } from "@/lib/analytics";
+import { openChat, preloadChatPanel } from "@/lib/chat-events";
 import type { Heading } from "@/lib/content";
 import { Toc } from "./Toc";
 
 /** Shared page frame for case studies and blog posts. */
 export function ArticleShell({
+  title,
   back,
+  next,
   header,
   headings,
   draft,
   children,
 }: {
+  title?: string;
   back: { href: string; label: string };
+  next?: { href: string; label: string };
   header: React.ReactNode;
   headings: Heading[];
   draft?: boolean;
@@ -53,9 +61,29 @@ export function ArticleShell({
                 {profile.email}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  const label = title ? `Ask AI about ${title}` : "Ask my AI";
+                  trackEvent("chat_open", { label });
+                  openChat(title ? { question: `Tell me about ${title}.` } : {});
+                }}
+                onPointerEnter={preloadChatPanel}
+                onFocus={preloadChatPanel}
+                className="pressable inline-flex min-h-12 items-center gap-2 bg-text px-5 text-bg hover:opacity-90"
+              >
+                <Sparkles className="size-4" aria-hidden="true" />
+                {title ? `Ask AI about ${title}` : "Ask my AI"}
+              </button>
               <Link href={back.href} className="pressable link">
                 Back to {back.label}
               </Link>
+              {next && (
+                <Link href={next.href} className="pressable link inline-flex items-center gap-1.5">
+                  Next case study: {next.label}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
           </footer>
         </main>

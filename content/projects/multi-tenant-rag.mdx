@@ -14,6 +14,8 @@ Organizations needed a way for teams to get accurate answers from their internal
 
 ## The document pipeline
 
+<Figure caption="Multi-tenant RAG architecture: tenant-scoped S3 uploads, isolated Pinecone namespaces, and guarded LangGraph orchestration."><div className="bg-sheet p-3 sm:p-5"><RagDiagram /></div></Figure>
+
 1. Files upload directly from the browser to tenant-scoped Amazon S3 prefixes through presigned URLs, keeping large documents off the API server.
 2. A background worker extracts text from each uploaded file and splits it into retrieval-sized chunks.
 3. Chunks are embedded with Amazon Bedrock Titan embeddings and stored in isolated Pinecone namespaces per tenant.

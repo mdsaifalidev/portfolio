@@ -1,6 +1,7 @@
 import { ArrowLeft, Rss } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Footer } from "@/components/layout/Footer";
 import { formatDate, getPosts, readingTime } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -13,7 +14,8 @@ export default function BlogIndex() {
   const posts = getPosts();
 
   return (
-    <div className="mx-auto min-h-svh max-w-3xl px-5 pt-12 pb-32 sm:px-8 md:pt-20">
+    <div className="flex min-h-svh flex-col">
+      <div className="mx-auto w-full max-w-3xl flex-1 px-5 pt-12 pb-32 sm:px-8 md:pt-20">
       <Link
         href="/"
         className="group inline-flex items-center gap-2 text-step-0 font-medium text-text hover:text-accent"
@@ -60,6 +62,8 @@ export default function BlogIndex() {
           </ul>
         )}
       </main>
+      </div>
+      <Footer />
     </div>
   );
 }

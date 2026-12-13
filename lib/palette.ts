@@ -1,5 +1,5 @@
 import { profile, projects } from "@/content/profile";
-import { getNavSections, getPlatforms, getPosts, hasCaseStudy, platformCaseStudyHref } from "@/lib/content";
+import { getNavSections, getPlatforms, getPosts, hasCaseStudy, isVisible, platformCaseStudyHref } from "@/lib/content";
 
 export type PaletteItem = {
   id: string;
@@ -38,7 +38,7 @@ export function buildPaletteItems(): PaletteItem[] {
     });
   }
 
-  for (const p of projects) {
+  for (const p of projects.filter(isVisible)) {
     const caseStudy = hasCaseStudy(p);
     const href = caseStudy ? `/projects/${p.slug}` : (p.live ?? p.code?.[0]?.href);
     if (!href) {

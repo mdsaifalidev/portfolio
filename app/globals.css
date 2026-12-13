@@ -203,6 +203,12 @@
     --accent-ink: var(--field);
   }
 
+  /* Sheets inside an ink field restore page-level accent so links and focus rings stay AA on paper. */
+  .ink-field .bg-sheet {
+    --accent: var(--page-accent);
+    --accent-ink: var(--page-accent-ink);
+  }
+
   /* Shaped paper edges, cut with an SVG mask so the edge is the sheet's own colour (set --edge). */
   .edge-zigzag,
   .edge-scallop {
@@ -296,6 +302,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled, [aria-disabled="true"]) {
+    scale: none;
+  }
+
   .icon-swap {
     transition: opacity 150ms var(--ease-out);
 
@@ -538,8 +548,8 @@ html:has(dialog.palette-dialog[open]) {
 
   .article > h3 {
     margin-top: 2em;
-    font-size: 1.25rem;
-    font-weight: 700;
+    font-size: calc(var(--text-step-2) * 0.82);
+    font-weight: 600;
     line-height: 1.3;
     scroll-margin-top: 2rem;
   }

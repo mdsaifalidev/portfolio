@@ -2,6 +2,7 @@ import type { MDXComponents } from "mdx/types";
 import Image from "next/image";
 import Link from "next/link";
 import { InsightFlowArchitecture } from "@/components/diagrams/InsightFlowArchitecture";
+import { McpDiagram, RagDiagram } from "@/components/diagrams/PlatformDiagrams";
 import { Callout, Figure, Metrics } from "@/components/mdx/Blocks";
 
 // Typography lives in the `.article` styles in app/globals.css; this map only swaps
@@ -35,7 +36,7 @@ const components: MDXComponents = {
       </a>
     ),
   img: ({ src, alt = "" }) => (
-    <Image src={src as string} alt={alt} width={1280} height={800} className="rounded-lg border border-border" />
+    <Image src={src as string} alt={alt} width={1280} height={800} sizes="(min-width: 768px) 68ch, 100vw" />
   ),
   table: (props) => (
     <div className="table-wrap">
@@ -46,7 +47,11 @@ const components: MDXComponents = {
   Figure,
   Metrics,
   InsightFlowArchitecture,
+  McpDiagram,
+  RagDiagram,
 };
+
+export { McpDiagram, RagDiagram };
 
 export function useMDXComponents(): MDXComponents {
   return components;

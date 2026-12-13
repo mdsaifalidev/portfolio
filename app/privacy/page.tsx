@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Footer } from "@/components/layout/Footer";
 import { profile } from "@/content/profile";
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-2xl px-6 py-16 md:py-24">
+    <div className="flex min-h-svh flex-col">
+      <div className="mx-auto w-full max-w-2xl flex-1 px-6 pt-16 pb-32 md:pt-24">
       <Link
         href="/"
         className="group inline-flex items-center gap-2 text-step-0 font-medium text-text hover:text-accent"
@@ -57,6 +59,8 @@ export default function PrivacyPage() {
           Email <a href={`mailto:${profile.email}`}>{profile.email}</a>.
         </p>
       </main>
+      </div>
+      <Footer />
     </div>
   );
 }

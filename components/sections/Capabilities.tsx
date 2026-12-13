@@ -1,9 +1,32 @@
-import { capabilities } from "@/content/profile";
+import { capabilities, type Evidence } from "@/content/profile";
 import { isVisible } from "@/lib/content";
 
+function EvidenceList({ evidence }: { evidence: Evidence[] }) {
+  return (
+    <ul className="space-y-1.5">
+      {evidence.filter(isVisible).map((e) => (
+        <li key={e.text}>
+          {e.href ? (
+            <a
+              href={e.href}
+              {...(e.href.startsWith("http") && { target: "_blank", rel: "noreferrer noopener" })}
+              className="link"
+            >
+              {e.text}
+            </a>
+          ) : (
+            e.text
+          )}
+          {e.draft && <span className="ml-2 text-step-0 font-semibold text-warn">Draft</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Characteristics, as a datasheet sets them: a real table. Each domain lists what was shipped in it
- * (with a link to the proof) and the tools used.
+ * Characteristics, as a datasheet sets them: a real table on wider screens, and a plain list on
+ * phones so semantic table roles stay intact.
  */
 export function Capabilities() {
   return (
@@ -19,8 +42,20 @@ export function Capabilities() {
       </div>
 
       <div className="mt-14">
-        <table className="block w-full border-collapse text-left md:table">
-          <thead className="hidden md:table-header-group">
+        <ul className="divide-y divide-border md:hidden">
+          {capabilities.map((c) => (
+            <li key={c.domain} className="py-5 first:pt-0 last:pb-0">
+              <h3 className="font-bold">{c.domain}</h3>
+              <div className="mt-2.5">
+                <EvidenceList evidence={c.evidence} />
+              </div>
+              <p className="mt-3 text-muted">{c.tools.join(", ")}</p>
+            </li>
+          ))}
+        </ul>
+
+        <table className="hidden w-full border-collapse text-left md:table">
+          <thead>
             <tr className="bg-text text-bg">
               <th scope="col" className="w-[24%] px-4 py-3 font-bold">
                 Domain
@@ -33,33 +68,16 @@ export function Capabilities() {
               </th>
             </tr>
           </thead>
-          <tbody className="block md:table-row-group">
+          <tbody>
             {capabilities.map((c) => (
-              <tr key={c.domain} className="block border-b border-border py-3 align-top md:table-row md:py-0" /* real table rows, taste-skill-ignore */>
-                <th scope="row" className="block px-0 pt-2 pb-2 font-normal md:table-cell md:px-4 md:py-5">
+              <tr key={c.domain} className="border-b border-border align-top" /* real table rows, taste-skill-ignore */>
+                <th scope="row" className="px-4 py-5 font-normal">
                   <h3 className="font-bold">{c.domain}</h3>
                 </th>
-                <td className="block px-0 py-1 md:table-cell md:px-4 md:py-5">
-                  <ul className="space-y-1.5">
-                    {c.evidence.filter(isVisible).map((e) => (
-                      <li key={e.text}>
-                        {e.href ? (
-                          <a
-                            href={e.href}
-                            {...(e.href.startsWith("http") && { target: "_blank", rel: "noreferrer noopener" })}
-                            className="link"
-                          >
-                            {e.text}
-                          </a>
-                        ) : (
-                          e.text
-                        )}
-                        {e.draft && <span className="ml-2 text-step-0 font-semibold text-warn">Draft</span>}
-                      </li>
-                    ))}
-                  </ul>
+                <td className="px-4 py-5">
+                  <EvidenceList evidence={c.evidence} />
                 </td>
-                <td className="block px-0 pt-2 pb-3 text-muted md:table-cell md:px-4 md:py-5">{c.tools.join(", ")}</td>
+                <td className="px-4 py-5 text-muted">{c.tools.join(", ")}</td>
               </tr>
             ))}
           </tbody>

@@ -20,6 +20,8 @@ The server serves documentation only. It never executes live calls, moves funds,
 
 ## Turning a large API surface into one model
 
+<Figure caption="Read-only MCP server flow: AI coding clients query one normalised API model shipped as PyPI and npm packages."><div className="bg-sheet p-3 sm:p-5"><McpDiagram /></div></Figure>
+
 - A normalisation pipeline merges overlapping and duplicated operations into one queryable model.
 - Each operation keeps its resolved authentication scheme and request schema, so assistants write the right call without guessing.
 - Intent-based routing asks what the developer is building and limits results to that product area so queries resolve against the right API.
